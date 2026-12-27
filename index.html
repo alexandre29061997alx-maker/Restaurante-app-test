@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Brasa Neon — Cardápio, ADM & Super ADM</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --accent: #ff5a14;
@@ -36,9 +37,10 @@
     .brand-name { font-size: 1.25rem; font-weight: 900; letter-spacing: -0.4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .adm-badge { background: var(--accent); color: #090909; font-size: 0.75rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; border: none; cursor: pointer; }
     .super-tag { background: var(--gold); color: #090909; font-size: 0.7rem; font-weight: 900; padding: 3px 8px; border-radius: 999px; }
+    .ctx-chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--gold); font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
 
     .search-pill { background: var(--accent); color: #090909; border: none; border-radius: 999px; padding: 9px 16px; font-weight: 900; font-size: 0.84rem; cursor: pointer; white-space: nowrap; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 8px 13px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 8px 13px; font-weight: 700; font-size: 0.8rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
 
     .container { max-width: 980px; margin: 0 auto; padding: 14px 16px; }
 
@@ -51,13 +53,14 @@
     .pill.active { background: var(--accent); color: #090909; border-color: var(--accent); }
 
     .featured-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px; display: grid; grid-template-columns: 150px 1fr; gap: 14px; margin-bottom: 20px; align-items: center; }
-    .featured-card img { width: 100%; height: 145px; object-fit: cover; border-radius: 12px; }
+    .featured-card img { width: 100%; height: 145px; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
     .tag-gold { color: var(--gold); font-size: 0.72rem; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; }
     .featured-title { font-size: 1.5rem; font-weight: 900; line-height: 1.05; margin: 4px 0 6px; }
     .desc { color: var(--muted); font-size: 0.86rem; line-height: 1.35; }
     .featured-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 8px; }
     .price { color: var(--accent); font-weight: 900; font-size: 1.22rem; }
     .btn-add-pill { background: var(--accent); color: #090909; border: none; border-radius: 999px; padding: 9px 18px; font-weight: 900; cursor: pointer; }
+    .btn-add-pill:disabled, .btn-plus:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .section-heading { font-size: 1.35rem; font-weight: 900; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -77,6 +80,9 @@
     .row-end { display: flex; justify-content: flex-end; margin-bottom: 16px; }
     .panel-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
     .order-item { background: var(--surface-2); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .confirm-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+
+    #deliveryMap { width: 100%; height: 260px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; background: #181310; }
 
     .qr-preview-box { display: flex; flex-direction: column; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-top: 12px; text-align: center; }
     .qr-preview-box img { width: 220px; height: 220px; background: #fff; padding: 10px; border-radius: 12px; }
@@ -101,6 +107,7 @@
       <div class="brand-logo" id="headerLogo">🔥</div>
       <div class="brand-name">
         <span id="headerStoreName">Brasa Neon</span>
+        <span class="ctx-chip" id="sessionChip">QR Code • Mesa 01</span>
         <button class="adm-badge hidden" id="headerAdmBadge" title="3 cliques rápidos ou segure para SUPER ADM">ADM</button>
         <span class="super-tag hidden" id="headerSuperBadge">SUPER ADM</span>
       </div>
@@ -154,7 +161,11 @@
         <div class="grid-2" id="admProductsGrid"></div>
       </div>
 
-      <div id="admTabEntregador" class="panel-box hidden"><h3 style="margin-bottom:10px;">Rotas & Entregador</h3><div id="listEntregador"></div></div>
+      <div id="admTabEntregador" class="panel-box hidden">
+        <h3 style="margin-bottom:10px;">Mapa & Entregador (Delivery)</h3>
+        <div id="deliveryMap"></div>
+        <div id="listEntregador"></div>
+      </div>
       <div id="admTabCozinha" class="panel-box hidden"><h3 style="margin-bottom:10px;">Fila da Cozinha</h3><div id="listCozinha"></div></div>
       <div id="admTabPainel" class="panel-box hidden"><h3 style="margin-bottom:10px;">Painel Geral de Pedidos</h3><div id="listPainel"></div></div>
 
@@ -233,72 +244,494 @@
 
   <div class="cart-bar-wrap"><button class="cart-bar" onclick="openCartModal()"><span>🛒</span><span id="cartBarText">Ver carrinho: R$ 0,00</span></button></div>
 
-  <div class="modal-backdrop" id="authModal"><div class="modal"><h3 id="authTitle">Login ADM</h3><p class="desc" id="authSubtitle">Digite a senha para entrar.</p><div class="form-stack" style="margin-top:12px;"><input class="input-dark" type="password" id="authPasswordInput" placeholder="Senha" onkeydown="if(event.key==='Enter') confirmAuth()" /></div><div class="modal-actions"><button class="btn-ghost" onclick="closeModal('authModal')">Cancelar</button><button class="btn-add-pill" onclick="confirmAuth()">Entrar</button></div></div></div>
-  <div class="modal-backdrop" id="cartModal"><div class="modal"><h3>Finalizar Pedido</h3><div id="cartItemsList" style="margin:10px 0;"></div><div class="form-stack"><select class="select-dark" id="orderMode" onchange="toggleAddressField()"><option value="QR Code">Atendimento por QR Code (Mesa)</option><option value="Delivery">Atendimento por Delivery</option></select><select class="select-dark" id="orderMesa"></select><input class="input-dark" id="clientName" placeholder="Nome do cliente" /><input class="input-dark" id="clientPhone" placeholder="Telefone / WhatsApp" /><input class="input-dark" id="clientAddress" placeholder="Endereço de entrega (se Delivery)" /><select class="select-dark" id="paymentMethod"><option value="PIX">PIX</option><option value="Dinheiro">Dinheiro</option><option value="Débito">Débito</option><option value="Crédito">Crédito</option></select><input class="input-dark" id="paymentChange" placeholder="Troco para quanto? (opcional)" /></div><div class="modal-actions"><button class="btn-ghost" onclick="closeModal('cartModal')">Fechar</button><button class="btn-add-pill" onclick="checkoutOrder()">Enviar Pedido</button></div></div></div>
-  <div class="modal-backdrop" id="editProdModal"><div class="modal"><h3>Editar Produto</h3><input type="hidden" id="editProdId" /><div class="form-stack"><input class="input-dark" id="editProdName" placeholder="Nome" /><input class="input-dark" id="editProdDesc" placeholder="Descrição" /><input class="input-dark" id="editProdPrice" type="number" step="0.01" placeholder="Valor" /></div><div class="modal-actions"><button class="btn-ghost" onclick="closeModal('editProdModal')">Cancelar</button><button class="btn-add-pill" onclick="saveEditedProduct()">Salvar</button></div></div></div>
+  <div class="modal-backdrop" id="clientLoginModal">
+    <div class="modal">
+      <h3>Cadastro para Pedir</h3>
+      <p class="desc">Preencha seus dados para liberar os produtos (1 pedido por QR Code).</p>
+      <div class="form-stack" style="margin-top:12px;">
+        <input class="input-dark" id="loginPhone" type="tel" placeholder="Número de telefone / WhatsApp" />
+        <input class="input-dark" id="loginName" type="text" placeholder="Nome completo" />
+        <input class="input-dark" id="loginAddress" type="text" placeholder="Endereço por escrito (rua, número, bairro)" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal('clientLoginModal')">Depois</button>
+        <button class="btn-add-pill" onclick="submitClientLogin()">Concluir e Ver Produtos</button>
+      </div>
+    </div>
+  </div>
 
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3 id="authTitle">Login ADM</h3>
+      <p class="desc">Digite a senha para entrar.</p>
+      <div class="form-stack" style="margin-top:12px;">
+        <input class="input-dark" type="password" id="authPasswordInput" placeholder="Senha" onkeydown="if(event.key==='Enter') confirmAuth()" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal('authModal')">Cancelar</button>
+        <button class="btn-add-pill" onclick="confirmAuth()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal">
+      <h3>Seu Carrinho</h3>
+      <div id="cartItemsList" style="margin:10px 0;"></div>
+      <div class="form-stack">
+        <select class="select-dark" id="paymentMethod">
+          <option value="PIX">PIX</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Débito">Débito</option>
+          <option value="Crédito">Crédito</option>
+        </select>
+        <input class="input-dark" id="paymentChange" placeholder="Troco para quanto? (opcional)" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal('cartModal')">Fechar</button>
+        <button class="btn-add-pill" onclick="openConfirmOrderModal()">Enviar Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmOrderModal">
+    <div class="modal">
+      <h3>Confirmar Dados do Pedido</h3>
+      <p class="desc" style="margin-bottom:8px;">Confira se os dados estão corretos antes de enviar para a cozinha.</p>
+      <div class="confirm-box" id="confirmOrderSummary"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="editClientProfile()">Corrigir Dados</button>
+        <button class="btn-add-pill" onclick="checkoutOrder()">Confirmar e Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editProdModal">
+    <div class="modal">
+      <h3>Editar Produto</h3>
+      <input type="hidden" id="editProdId" />
+      <div class="form-stack">
+        <input class="input-dark" id="editProdName" placeholder="Nome" />
+        <input class="input-dark" id="editProdDesc" placeholder="Descrição" />
+        <input class="input-dark" id="editProdPrice" type="number" step="0.01" placeholder="Valor" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal('editProdModal')">Cancelar</button>
+        <button class="btn-add-pill" onclick="saveEditedProduct()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const STORAGE_KEY = 'brasa_neon_app_v6';
-    const defaultState = {
-      config: { storeName: 'Brasa Neon', storeLogo: '', accent: '#ff5a14', bg: '#050505', admPass: '1234', superPass: '60557720354', admUser: 'admin', tableCount: 10, tablePrefix: 'Mesa' },
-      products: [
-        { id: 'p1', name: 'Chama Dupla', category: 'Burgers', desc: 'Dois burgers e duplo cheddar', price: 44.90, featured: true, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80' },
-        { id: 'p2', name: 'Smash Neon', category: 'Burgers', desc: 'Pão brioche, blend 180 g, cheddar', price: 32.90, featured: false, img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80' },
-        { id: 'p3', name: 'Batata Crocante', category: 'Porções', desc: 'Cheddar derretido e bacon', price: 24.90, featured: false, img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80' },
-        { id: 'p4', name: 'Hot Dog', category: 'Hot dogs', desc: 'Salsicha na brasa e batata palha', price: 18.90, featured: false, img: 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=600&q=80' },
-        { id: 'p5', name: 'Milk-shake', category: 'Bebidas', desc: 'Chocolate com calda de caramelo', price: 19.90, featured: false, img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80' }
-      ],
-      cart: [],
-      orders: [{ id: '#101', mode: 'QR Code', mesa: 'Mesa 02', client: 'Carlos Silva', phone: '(98) 99111-2233', address: 'Salão Principal', payment: 'PIX', change: '', items: '2x Smash Neon', total: 65.80, status: 'Cozinha', time: '23:10' }]
-    };
+    const STORAGE_KEY = 'brasa_neon_app_v8';
+    const LEGACY_KEYS = ['brasa_neon_app_v7', 'brasa_neon_app_v6'];
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80';
 
-    let state = loadState(), activeCategory = 'Todos', activeAdmTab = 'produtos', authTargetRole = 'adm', uploadedProductImage = '', admTapCount = 0, admTapTimer = null, admLongPressTimer = null;
-    function loadState() { try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return structuredClone(defaultState); const p = JSON.parse(raw); return { config: { ...defaultState.config, ...(p.config || {}) }, products: Array.isArray(p.products) ? p.products : defaultState.products, cart: Array.isArray(p.cart) ? p.cart : [], orders: Array.isArray(p.orders) ? p.orders : defaultState.orders }; } catch { return structuredClone(defaultState); } }
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    const defaultProducts = [
+      { id: 'p1', name: 'Chama Dupla', category: 'Burgers', desc: 'Dois burgers e duplo cheddar', price: 44.90, featured: true, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80' },
+      { id: 'p2', name: 'Smash Neon', category: 'Burgers', desc: 'Pão brioche, blend 180 g, cheddar', price: 32.90, featured: false, img: FALLBACK_IMG },
+      { id: 'p3', name: 'Batata Crocante', category: 'Porções', desc: 'Cheddar derretido e bacon', price: 24.90, featured: false, img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80' },
+      { id: 'p4', name: 'Hot Dog', category: 'Hot dogs', desc: 'Salsicha na brasa e batata palha', price: 18.90, featured: false, img: 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=600&q=80' },
+      { id: 'p5', name: 'Milk-shake', category: 'Bebidas', desc: 'Chocolate com calda de caramelo', price: 19.90, featured: false, img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80' }
+    ];
+
+    const defaultConfig = { storeName: 'Brasa Neon', storeLogo: '', accent: '#ff5a14', bg: '#050505', admPass: '1234', superPass: '60557720354', admUser: 'admin', tableCount: 10, tablePrefix: 'Mesa' };
+
+    function cloneDefaultState() {
+      return { config: { ...defaultConfig }, products: defaultProducts.map(p => ({ ...p })), cart: [], orders: [] };
+    }
+
+    function detectSessionContext() {
+      const params = new URLSearchParams(window.location.search);
+      const rawMode = (params.get('mode') || '').trim().toLowerCase();
+      const rawMesa = (params.get('mesa') || '').trim();
+      const isDelivery = rawMode === 'delivery' || rawMesa.toLowerCase() === 'delivery';
+      const mode = isDelivery ? 'Delivery' : 'QR Code';
+      const mesa = isDelivery ? 'Delivery' : (rawMesa || 'Mesa 01');
+      return { mode, mesa, lockId: `${mode}:${mesa}` };
+    }
+
+    const sessionCtx = detectSessionContext();
+    const QR_LOCK_KEY = `brasa_qr_lock_${encodeURIComponent(sessionCtx.lockId)}`;
+    const CLIENT_PROFILE_KEY = 'brasa_client_profile_v1';
+
+    let state = loadState();
+    let activeCategory = 'Todos';
+    let activeAdmTab = 'produtos';
+    let authTargetRole = 'adm';
+    let uploadedProductImage = '';
+    let admTapCount = 0, admTapTimer = null, admLongPressTimer = null;
+    let deliveryMap = null, deliveryLayer = null;
+
+    function safeStorageGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+    function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+
+    function loadState() {
+      try {
+        const keys = [STORAGE_KEY, ...LEGACY_KEYS];
+        let parsed = null;
+        for (const k of keys) {
+          const raw = safeStorageGet(k);
+          if (raw) { parsed = JSON.parse(raw); break; }
+        }
+        if (!parsed || typeof parsed !== 'object') return cloneDefaultState();
+        const products = Array.isArray(parsed.products) && parsed.products.length
+          ? parsed.products.map(p => ({ ...p, img: p.img || FALLBACK_IMG }))
+          : defaultProducts.map(p => ({ ...p }));
+        return {
+          config: { ...defaultConfig, ...(parsed.config || {}) },
+          products,
+          cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+          orders: Array.isArray(parsed.orders) ? parsed.orders : []
+        };
+      } catch {
+        return cloneDefaultState();
+      }
+    }
+
+    function saveState() { safeStorageSet(STORAGE_KEY, JSON.stringify(state)); }
     function formatBRL(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
-    function getTablesList() { const c = Math.max(1, Math.min(200, Number(state.config.tableCount) || 10)); const p = (state.config.tablePrefix || 'Mesa').trim(); const list = []; for (let i = 1; i <= c; i++) list.push(`${p} ${String(i).padStart(2, '0')}`); list.push('Balcão', 'Delivery'); return list; }
-    function populateTableSelects() { const tables = getTablesList(); const html = tables.map(t => `<option value="${t}">${t}</option>`).join(''); const qrM = document.getElementById('qrMesa'); const ordM = document.getElementById('orderMesa'); const pq = qrM.value, po = ordM.value; qrM.innerHTML = html; ordM.innerHTML = html; if (tables.includes(pq)) qrM.value = pq; if (tables.includes(po)) ordM.value = po; document.getElementById('qrTablesCountLabel').textContent = String(state.config.tableCount); document.getElementById('admTableCount').value = String(state.config.tableCount); document.getElementById('admTablePrefix').value = state.config.tablePrefix; }
-    function applyConfig() { document.documentElement.style.setProperty('--accent', state.config.accent); document.documentElement.style.setProperty('--bg', state.config.bg); document.getElementById('headerStoreName').textContent = state.config.storeName; document.getElementById('colorAccent').value = state.config.accent; document.getElementById('colorBg').value = state.config.bg; document.getElementById('storeNameInput').value = state.config.storeName; document.getElementById('admUserInput').value = state.config.admUser; document.getElementById('headerLogo').innerHTML = state.config.storeLogo ? `<img src="${state.config.storeLogo}" alt="Logo" />` : '🔥'; populateTableSelects(); }
-    function saveTableConfigFromAdm() { state.config.tableCount = Math.max(1, Math.min(200, parseInt(document.getElementById('admTableCount').value, 10) || 10)); state.config.tablePrefix = document.getElementById('admTablePrefix').value.trim() || 'Mesa'; saveState(); populateTableSelects(); if (activeAdmTab === 'qrcode') updateQrPreview(); alert('Mesas salvas!'); }
-    function renderCategories() { const cats = ['Todos', 'Porções', 'Burgers', 'Hot dogs', 'Bebidas']; const icons = { 'Todos': '🔥', 'Porções': '🍲', 'Burgers': '🍔', 'Hot dogs': '🌭', 'Bebidas': '🥤' }; document.getElementById('categoryPills').innerHTML = cats.map(c => `<button class="pill ${activeCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">${icons[c]} ${c}</button>`).join(''); }
+    function getClientProfile() { try { return JSON.parse(safeStorageGet(CLIENT_PROFILE_KEY) || 'null'); } catch { return null; } }
+    function saveClientProfile(profile) { safeStorageSet(CLIENT_PROFILE_KEY, JSON.stringify(profile)); }
+    function hasAlreadyOrderedOnQr() { return Boolean(safeStorageGet(QR_LOCK_KEY)); }
+    function markQrOrdered(orderId) { safeStorageSet(QR_LOCK_KEY, JSON.stringify({ orderId, at: Date.now() })); }
+
+    function ensureClientLoginGate() {
+      const profile = getClientProfile();
+      if (!profile || !profile.phone || !profile.name || !profile.address) {
+        document.getElementById('loginPhone').value = profile?.phone || '';
+        document.getElementById('loginName').value = profile?.name || '';
+        document.getElementById('loginAddress').value = profile?.address || '';
+        document.getElementById('clientLoginModal').classList.add('open');
+      }
+    }
+
+    function submitClientLogin() {
+      const phone = document.getElementById('loginPhone').value.trim();
+      const name = document.getElementById('loginName').value.trim();
+      const address = document.getElementById('loginAddress').value.trim();
+      if (!phone || !name || !address) return alert('Preencha telefone, nome e endereço.');
+      saveClientProfile({ phone, name, address });
+      closeModal('clientLoginModal');
+      renderHomeProducts();
+    }
+
+    function editClientProfile() {
+      closeModal('confirmOrderModal');
+      const profile = getClientProfile() || {};
+      document.getElementById('loginPhone').value = profile.phone || '';
+      document.getElementById('loginName').value = profile.name || '';
+      document.getElementById('loginAddress').value = profile.address || '';
+      document.getElementById('clientLoginModal').classList.add('open');
+    }
+
+    function getTablesList() {
+      const c = Math.max(1, Math.min(200, Number(state.config.tableCount) || 10));
+      const p = (state.config.tablePrefix || 'Mesa').trim();
+      const list = [];
+      for (let i = 1; i <= c; i++) list.push(`${p} ${String(i).padStart(2, '0')}`);
+      list.push('Balcão', 'Delivery');
+      return list;
+    }
+
+    function populateTableSelects() {
+      const tables = getTablesList();
+      const html = tables.map(t => `<option value="${t}">${t}</option>`).join('');
+      const qrM = document.getElementById('qrMesa');
+      const prev = qrM.value;
+      qrM.innerHTML = html;
+      if (tables.includes(prev)) qrM.value = prev;
+      document.getElementById('qrTablesCountLabel').textContent = String(state.config.tableCount);
+      document.getElementById('admTableCount').value = String(state.config.tableCount);
+      document.getElementById('admTablePrefix').value = state.config.tablePrefix;
+    }
+
+    function applyConfig() {
+      document.documentElement.style.setProperty('--accent', state.config.accent);
+      document.documentElement.style.setProperty('--bg', state.config.bg);
+      document.getElementById('headerStoreName').textContent = state.config.storeName;
+      document.getElementById('sessionChip').textContent = `${sessionCtx.mode} • ${sessionCtx.mesa}`;
+      document.getElementById('colorAccent').value = state.config.accent;
+      document.getElementById('colorBg').value = state.config.bg;
+      document.getElementById('storeNameInput').value = state.config.storeName;
+      document.getElementById('admUserInput').value = state.config.admUser;
+      document.getElementById('headerLogo').innerHTML = state.config.storeLogo ? `<img src="${state.config.storeLogo}" alt="Logo" />` : '🔥';
+      populateTableSelects();
+    }
+
+    function saveTableConfigFromAdm() {
+      state.config.tableCount = Math.max(1, Math.min(200, parseInt(document.getElementById('admTableCount').value, 10) || 10));
+      state.config.tablePrefix = document.getElementById('admTablePrefix').value.trim() || 'Mesa';
+      saveState();
+      populateTableSelects();
+      if (activeAdmTab === 'qrcode') updateQrPreview();
+      alert('Mesas salvas!');
+    }
+
+    function renderCategories() {
+      const cats = ['Todos', 'Porções', 'Burgers', 'Hot dogs', 'Bebidas'];
+      const icons = { 'Todos': '🔥', 'Porções': '🍲', 'Burgers': '🍔', 'Hot dogs': '🌭', 'Bebidas': '🥤' };
+      document.getElementById('categoryPills').innerHTML = cats.map(c => `<button class="pill ${activeCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">${icons[c]} ${c}</button>`).join('');
+    }
     function selectCategory(c) { activeCategory = c; renderCategories(); renderHomeProducts(); }
-    function focusSearch() { goHome(); const i = document.getElementById('homeSearchInput'); i.focus(); }
+    function focusSearch() { goHome(); document.getElementById('homeSearchInput').focus(); }
     function clearHomeSearch() { document.getElementById('homeSearchInput').value = ''; renderHomeProducts(); }
-    function checkAdminSearchCommand(v) { const n = v.trim().toUpperCase().replace(/\s+/g, ' '); if (n === 'SUPER ADM') { clearHomeSearch(); openAuthModal('super'); return true; } if (n === 'ADM') { clearHomeSearch(); openAuthModal('adm'); return true; } return false; }
+
+    function checkAdminSearchCommand(v) {
+      const n = v.trim().toUpperCase().replace(/\s+/g, ' ');
+      if (n === 'SUPER ADM') { clearHomeSearch(); openAuthModal('super'); return true; }
+      if (n === 'ADM') { clearHomeSearch(); openAuthModal('adm'); return true; }
+      return false;
+    }
     function handleHomeSearchInput(v) { if (!checkAdminSearchCommand(v)) renderHomeProducts(); }
     function handleHomeSearchKey(e) { if (e.key === 'Enter') checkAdminSearchCommand(e.target.value); }
-    function renderHomeProducts() { const q = (document.getElementById('homeSearchInput').value || '').trim().toLowerCase(); const feat = state.products.find(p => p.featured) || state.products[0]; const featEl = document.getElementById('featuredCard'); if (feat && !q && activeCategory === 'Todos') { featEl.classList.remove('hidden'); featEl.innerHTML = `<img src="${feat.img}" alt="${feat.name}" /><div><div class="tag-gold">MAIS PEDIDO</div><div class="featured-title">${feat.name}</div><p class="desc">${feat.desc}</p><div class="featured-bottom"><span class="price">${formatBRL(feat.price)}</span><button class="btn-add-pill" onclick="addToCart('${feat.id}')">Adicionar</button></div></div>`; } else featEl.classList.add('hidden'); const list = state.products.filter(p => (activeCategory === 'Todos' || p.category === activeCategory) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))); document.getElementById('homeProductsGrid').innerHTML = list.map(p => `<article class="card"><img src="${p.img}" alt="${p.name}" /><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="card-footer"><span class="price">${formatBRL(p.price)}</span><button class="btn-plus" onclick="addToCart('${p.id}')">+</button></div></article>`).join('') || '<p class="desc">Nenhum produto encontrado.</p>'; }
-    function addToCart(id) { const p = state.products.find(x => x.id === id); if (!p) return; const ex = state.cart.find(i => i.id === id); if (ex) ex.qty += 1; else state.cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 }); saveState(); renderCartBar(); }
-    function renderCartBar() { const t = state.cart.reduce((s, i) => s + i.price * i.qty, 0); document.getElementById('cartBarText').textContent = `Ver carrinho: ${formatBRL(t)}`; }
-    function toggleAddressField() { const mode = document.getElementById('orderMode').value; const a = document.getElementById('clientAddress'); if (mode === 'Delivery') { document.getElementById('orderMesa').value = 'Delivery'; a.placeholder = 'Endereço completo de entrega (obrigatório)'; } else a.placeholder = 'Observação da mesa (opcional)'; }
-    function openCartModal() { const box = document.getElementById('cartItemsList'); box.innerHTML = state.cart.length ? state.cart.map((i, idx) => `<div class="order-item" style="flex-direction:row; justify-content:space-between; align-items:center;"><div><strong>${i.qty}x ${i.name}</strong><div class="desc">${formatBRL(i.price * i.qty)}</div></div><button class="btn-ghost" onclick="removeCartItem(${idx})">Remover</button></div>`).join('') : '<p class="desc">Seu carrinho está vazio.</p>'; const params = new URLSearchParams(window.location.search); if (params.get('mode')) document.getElementById('orderMode').value = params.get('mode'); if (params.get('mesa')) document.getElementById('orderMesa').value = params.get('mesa'); toggleAddressField(); document.getElementById('cartModal').classList.add('open'); }
+
+    function renderHomeProducts() {
+      const q = (document.getElementById('homeSearchInput').value || '').trim().toLowerCase();
+      const feat = state.products.find(p => p.featured) || state.products[0];
+      const featEl = document.getElementById('featuredCard');
+      const locked = hasAlreadyOrderedOnQr();
+
+      if (feat && !q && activeCategory === 'Todos') {
+        featEl.classList.remove('hidden');
+        featEl.innerHTML = `<img src="${feat.img || FALLBACK_IMG}" alt="${feat.name}" onerror="this.src='${FALLBACK_IMG}'" /><div><div class="tag-gold">MAIS PEDIDO</div><div class="featured-title">${feat.name}</div><p class="desc">${feat.desc}</p><div class="featured-bottom"><span class="price">${formatBRL(feat.price)}</span><button class="btn-add-pill" ${locked ? 'disabled' : ''} onclick="addToCart('${feat.id}')">${locked ? 'Limite atingido' : 'Adicionar'}</button></div></div>`;
+      } else {
+        featEl.classList.add('hidden');
+      }
+
+      const list = state.products.filter(p => (activeCategory === 'Todos' || p.category === activeCategory) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
+      document.getElementById('homeProductsGrid').innerHTML = list.map(p => `<article class="card"><img src="${p.img || FALLBACK_IMG}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="card-footer"><span class="price">${formatBRL(p.price)}</span><button class="btn-plus" ${locked ? 'disabled' : ''} onclick="addToCart('${p.id}')">+</button></div></article>`).join('') || '<p class="desc">Nenhum produto encontrado.</p>';
+    }
+
+    function addToCart(id) {
+      if (hasAlreadyOrderedOnQr()) return alert('Este QR Code já realizou 1 pedido.');
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      const ex = state.cart.find(i => i.id === id);
+      if (ex) ex.qty += 1; else state.cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      saveState();
+      renderCartBar();
+    }
+
+    function renderCartBar() {
+      const t = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cartBarText').textContent = hasAlreadyOrderedOnQr() ? 'Pedido já realizado neste QR Code' : `Ver carrinho: ${formatBRL(t)}`;
+    }
+
+    function openCartModal() {
+      if (hasAlreadyOrderedOnQr()) return alert('Este QR Code permite apenas 1 pedido.');
+      const box = document.getElementById('cartItemsList');
+      box.innerHTML = state.cart.length ? state.cart.map((i, idx) => `<div class="order-item" style="flex-direction:row; justify-content:space-between; align-items:center;"><div><strong>${i.qty}x ${i.name}</strong><div class="desc">${formatBRL(i.price * i.qty)}</div></div><button class="btn-ghost" onclick="removeCartItem(${idx})">Remover</button></div>`).join('') : '<p class="desc">Seu carrinho está vazio.</p>';
+      document.getElementById('cartModal').classList.add('open');
+    }
     function removeCartItem(idx) { state.cart.splice(idx, 1); saveState(); renderCartBar(); openCartModal(); }
-    function checkoutOrder() { if (!state.cart.length) return alert('Adicione itens ao carrinho.'); const mode = document.getElementById('orderMode').value; const mesa = document.getElementById('orderMesa').value; const client = document.getElementById('clientName').value.trim() || 'Cliente'; const phone = document.getElementById('clientPhone').value.trim() || 'Não informado'; const address = document.getElementById('clientAddress').value.trim() || (mode === 'Delivery' ? 'Não informado' : mesa); const payment = document.getElementById('paymentMethod').value; const change = document.getElementById('paymentChange').value.trim(); const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0); const items = state.cart.map(i => `${i.qty}x ${i.name}`).join(', '); const o = { id: '#' + Math.floor(100 + Math.random() * 900), mode, mesa, client, phone, address, payment, change, items, total, status: 'Cozinha', time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) }; state.orders.unshift(o); state.cart = []; saveState(); renderCartBar(); closeModal('cartModal'); renderOrdersLists(); alert(`Pedido ${o.id} enviado!`); }
-    function buildQrLinkForTable(mesa, mode = 'QR Code') { const base = document.getElementById('qrCustomUrl').value.trim() || window.location.href.split('?')[0]; return `${base}${base.includes('?') ? '&' : '?'}mode=${encodeURIComponent(mode)}&mesa=${encodeURIComponent(mesa)}`; }
+
+    function openConfirmOrderModal() {
+      if (!state.cart.length) return alert('Adicione itens ao carrinho.');
+      const profile = getClientProfile();
+      if (!profile || !profile.phone || !profile.name || !profile.address) {
+        closeModal('cartModal');
+        return ensureClientLoginGate();
+      }
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const items = state.cart.map(i => `${i.qty}x ${i.name}`).join(', ');
+      const payment = document.getElementById('paymentMethod').value;
+      const change = document.getElementById('paymentChange').value.trim();
+
+      document.getElementById('confirmOrderSummary').innerHTML = `
+        <div><strong>Atendimento:</strong> ${sessionCtx.mode} • ${sessionCtx.mesa}</div>
+        <div><strong>Nome:</strong> ${profile.name}</div>
+        <div><strong>Telefone:</strong> ${profile.phone}</div>
+        <div><strong>Endereço:</strong> ${profile.address}</div>
+        <div><strong>Itens:</strong> ${items}</div>
+        <div><strong>Pagamento:</strong> ${payment}${change ? ` (Troco p/ ${change})` : ''}</div>
+        <div><strong>Total:</strong> <span class="price" style="font-size:1rem;">${formatBRL(total)}</span></div>
+      `;
+      closeModal('cartModal');
+      document.getElementById('confirmOrderModal').classList.add('open');
+    }
+
+    function requestGpsCoords() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) return resolve(null);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }),
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 9000 }
+        );
+      });
+    }
+
+    async function checkoutOrder() {
+      if (hasAlreadyOrderedOnQr()) return alert('Este QR Code já foi utilizado.');
+      const profile = getClientProfile();
+      if (!profile || !state.cart.length) return;
+
+      let gps = null;
+      if (sessionCtx.mode === 'Delivery') {
+        alert('Ative o GPS para registrar a localização da entrega Delivery.');
+        gps = await requestGpsCoords();
+      }
+
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const items = state.cart.map(i => `${i.qty}x ${i.name}`).join(', ');
+      const payment = document.getElementById('paymentMethod').value;
+      const change = document.getElementById('paymentChange').value.trim();
+
+      const order = {
+        id: '#' + Math.floor(100 + Math.random() * 900),
+        mode: sessionCtx.mode,
+        mesa: sessionCtx.mesa,
+        client: profile.name,
+        phone: profile.phone,
+        address: profile.address,
+        gps,
+        payment,
+        change,
+        items,
+        total,
+        status: 'Cozinha',
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      state.orders.unshift(order);
+      state.cart = [];
+      markQrOrdered(order.id);
+      saveState();
+      renderCartBar();
+      renderHomeProducts();
+      closeModal('confirmOrderModal');
+      renderOrdersLists();
+      alert(`Pedido ${order.id} enviado para a Cozinha!`);
+    }
+
+    function buildQrLinkForTable(mesa, mode = 'QR Code') {
+      const base = document.getElementById('qrCustomUrl').value.trim() || window.location.href.split('?')[0];
+      return `${base}${base.includes('?') ? '&' : '?'}mode=${encodeURIComponent(mode)}&mesa=${encodeURIComponent(mesa)}`;
+    }
     function qrImgUrl(link, size = 220) { return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(link)}`; }
-    function updateQrPreview() { const mode = document.getElementById('qrMode').value; const mesa = document.getElementById('qrMesa').value || 'Mesa 01'; const link = buildQrLinkForTable(mesa, mode); document.getElementById('qrLabel').textContent = `${mode} — ${mesa}`; document.getElementById('qrLinkText').textContent = link; document.getElementById('qrImage').src = qrImgUrl(link, 220); const c = Math.max(1, Math.min(200, Number(state.config.tableCount) || 10)); const p = (state.config.tablePrefix || 'Mesa').trim(); const cards = []; for (let i = 1; i <= c; i++) { const l = `${p} ${String(i).padStart(2, '0')}`; cards.push(`<div class="qr-mini-card"><img src="${qrImgUrl(buildQrLinkForTable(l, 'QR Code'), 150)}" alt="${l}" /><strong>${l}</strong></div>`); } document.getElementById('qrBatchGrid').innerHTML = cards.join(''); }
-    function printAllQrPdf() { const c = Math.max(1, Math.min(200, Number(state.config.tableCount) || 10)); const p = (state.config.tablePrefix || 'Mesa').trim(); const store = state.config.storeName || 'Brasa Neon'; const items = []; for (let i = 1; i <= c; i++) { const l = `${p} ${String(i).padStart(2, '0')}`; items.push(`<div class="qr-card"><div class="store">${store}</div><img src="${qrImgUrl(buildQrLinkForTable(l, 'QR Code'), 220)}" alt="${l}" /><div class="table">${l}</div></div>`); } const win = window.open('', '_blank'); if (!win) return alert('Permita pop-ups para gerar o PDF.'); win.document.write(`<!DOCTYPE html><html><head><title>QR Codes</title><style>body{font-family:Arial;padding:18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.qr-card{border:1.5px solid #222;border-radius:12px;padding:12px;text-align:center;break-inside:avoid}.qr-card img{width:165px;height:165px}.table{font-size:18px;font-weight:800;margin-top:6px}@media print{.no-print{display:none}}</style></head><body><div class="no-print"><button onclick="window.print()">Salvar como PDF / Imprimir</button></div><h1>QR Codes — ${store} (${c} mesas)</h1><div class="grid">${items.join('')}</div></body></html>`); win.document.close(); }
+    function updateQrPreview() {
+      const mode = document.getElementById('qrMode').value;
+      const mesa = document.getElementById('qrMesa').value || 'Mesa 01';
+      const link = buildQrLinkForTable(mesa, mode);
+      document.getElementById('qrLabel').textContent = `${mode} — ${mesa}`;
+      document.getElementById('qrLinkText').textContent = link;
+      document.getElementById('qrImage').src = qrImgUrl(link, 220);
+      const c = Math.max(1, Math.min(200, Number(state.config.tableCount) || 10));
+      const p = (state.config.tablePrefix || 'Mesa').trim();
+      const cards = [];
+      for (let i = 1; i <= c; i++) {
+        const l = `${p} ${String(i).padStart(2, '0')}`;
+        cards.push(`<div class="qr-mini-card"><img src="${qrImgUrl(buildQrLinkForTable(l, 'QR Code'), 150)}" alt="${l}" /><strong>${l}</strong></div>`);
+      }
+      document.getElementById('qrBatchGrid').innerHTML = cards.join('');
+    }
+    function printAllQrPdf() {
+      const c = Math.max(1, Math.min(200, Number(state.config.tableCount) || 10));
+      const p = (state.config.tablePrefix || 'Mesa').trim();
+      const store = state.config.storeName || 'Brasa Neon';
+      const items = [];
+      for (let i = 1; i <= c; i++) {
+        const l = `${p} ${String(i).padStart(2, '0')}`;
+        items.push(`<div class="qr-card"><div class="store">${store}</div><img src="${qrImgUrl(buildQrLinkForTable(l, 'QR Code'), 220)}" alt="${l}" /><div class="table">${l}</div></div>`);
+      }
+      const win = window.open('', '_blank');
+      if (!win) return alert('Permita pop-ups para gerar o PDF.');
+      win.document.write(`<!DOCTYPE html><html><head><title>QR Codes</title><style>body{font-family:Arial;padding:18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.qr-card{border:1.5px solid #222;border-radius:12px;padding:12px;text-align:center;break-inside:avoid}.qr-card img{width:165px;height:165px}.table{font-size:18px;font-weight:800;margin-top:6px}@media print{.no-print{display:none}}</style></head><body><div class="no-print"><button onclick="window.print()">Salvar como PDF / Imprimir</button></div><h1>QR Codes — ${store} (${c} mesas)</h1><div class="grid">${items.join('')}</div></body></html>`);
+      win.document.close();
+    }
     function copyQrLink() { navigator.clipboard?.writeText(buildQrLinkForTable(document.getElementById('qrMesa').value || 'Mesa 01', document.getElementById('qrMode').value)); alert('Link copiado!'); }
-    function applyQrToCurrentSession() { document.getElementById('orderMode').value = document.getElementById('qrMode').value; document.getElementById('orderMesa').value = document.getElementById('qrMesa').value; goHome(); openCartModal(); }
+    function applyQrToCurrentSession() {
+      const mode = document.getElementById('qrMode').value;
+      const mesa = document.getElementById('qrMesa').value;
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', mode);
+      url.searchParams.set('mesa', mesa);
+      window.location.href = url.toString();
+    }
     function goPedidosResumo() { goAdm(); switchAdmTab('painel'); }
+
     function openAuthModal(role) { authTargetRole = role; document.getElementById('authTitle').textContent = role === 'super' ? 'Login SUPER ADM' : 'Login ADM'; document.getElementById('authPasswordInput').value = ''; document.getElementById('authModal').classList.add('open'); }
-    function confirmAuth() { const pass = document.getElementById('authPasswordInput').value.trim(); if (authTargetRole === 'super') { if (pass === state.config.superPass) { closeModal('authModal'); goSuperAdm(); } else alert('Senha incorreta.'); } else { if (pass === state.config.admPass) { closeModal('authModal'); goAdm(); } else alert('Senha incorreta.'); } }
+    function confirmAuth() {
+      const pass = document.getElementById('authPasswordInput').value.trim();
+      if (authTargetRole === 'super') {
+        if (pass === state.config.superPass) { closeModal('authModal'); goSuperAdm(); } else alert('Senha incorreta.');
+      } else {
+        if (pass === state.config.admPass) { closeModal('authModal'); goAdm(); } else alert('Senha incorreta.');
+      }
+    }
     function hideAllScreens() { ['screenHome', 'screenAdm', 'screenSuperAdm'].forEach(id => document.getElementById(id).classList.add('hidden')); }
     function goHome() { hideAllScreens(); document.getElementById('screenHome').classList.remove('hidden'); document.getElementById('headerAdmBadge').classList.add('hidden'); document.getElementById('headerSuperBadge').classList.add('hidden'); document.getElementById('btnBackHome').classList.add('hidden'); renderHomeProducts(); }
     function goAdm() { hideAllScreens(); document.getElementById('screenAdm').classList.remove('hidden'); document.getElementById('headerAdmBadge').classList.remove('hidden'); document.getElementById('headerSuperBadge').classList.add('hidden'); document.getElementById('btnBackHome').classList.remove('hidden'); renderAdmProducts(); renderOrdersLists(); switchAdmTab(activeAdmTab); }
     function goSuperAdm() { hideAllScreens(); document.getElementById('screenSuperAdm').classList.remove('hidden'); document.getElementById('headerAdmBadge').classList.add('hidden'); document.getElementById('headerSuperBadge').classList.remove('hidden'); document.getElementById('btnBackHome').classList.remove('hidden'); switchSuperTab('loguins'); }
+
     const admBadge = document.getElementById('headerAdmBadge');
     admBadge.addEventListener('click', () => { admTapCount += 1; clearTimeout(admTapTimer); admTapTimer = setTimeout(() => { admTapCount = 0; }, 700); if (admTapCount >= 3) { admTapCount = 0; openAuthModal('super'); } });
     admBadge.addEventListener('pointerdown', () => { admLongPressTimer = setTimeout(() => openAuthModal('super'), 1400); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => admBadge.addEventListener(ev, () => clearTimeout(admLongPressTimer)));
-    function switchAdmTab(tab) { activeAdmTab = tab; document.querySelectorAll('[data-adm-tab]').forEach(b => b.classList.toggle('active', b.dataset.admTab === tab)); ['produtos', 'entregador', 'cozinha', 'painel', 'qrcode'].forEach(t => document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab)); renderOrdersLists(); if (tab === 'qrcode') updateQrPreview(); }
+
+    function switchAdmTab(tab) {
+      activeAdmTab = tab;
+      document.querySelectorAll('[data-adm-tab]').forEach(b => b.classList.toggle('active', b.dataset.admTab === tab));
+      ['produtos', 'entregador', 'cozinha', 'painel', 'qrcode'].forEach(t => document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab));
+      renderOrdersLists();
+      if (tab === 'qrcode') updateQrPreview();
+      if (tab === 'entregador') initOrUpdateDeliveryMap();
+    }
+
+    function initOrUpdateDeliveryMap() {
+      if (!window.L) return;
+      try {
+        if (!deliveryMap) {
+          deliveryMap = L.map('deliveryMap').setView([-2.5307, -44.3068], 13);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(deliveryLayer = L.layerGroup().addTo(deliveryMap));
+        }
+        deliveryLayer.clearLayers();
+        const deliveries = state.orders.filter(o => o.mode === 'Delivery' && o.gps);
+        if (deliveries.length) {
+          const bounds = deliveries.map(o => [o.gps.lat, o.gps.lng]);
+          bounds.forEach((ll, idx) => {
+            const o = deliveries[idx];
+            L.marker(ll).bindPopup(`<strong>${o.id} - ${o.client}</strong><br>${o.address}`).addTo(deliveryLayer);
+          });
+          deliveryMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 16 });
+        }
+        setTimeout(() => deliveryMap.invalidateSize(), 120);
+      } catch {}
+    }
+
     function handleProdImageUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { uploadedProductImage = r.result; document.getElementById('prodImageStatus').textContent = `Imagem carregada: ${f.name}`; }; r.readAsDataURL(f); }
-    function saveProductFromForm() { const name = document.getElementById('prodName').value.trim(); const desc = document.getElementById('prodDesc').value.trim() || 'Item especial da casa'; const price = parseFloat(document.getElementById('prodPrice').value); const category = document.getElementById('prodCategory').value; if (!name || Number.isNaN(price)) return alert('Informe nome e valor.'); state.products.push({ id: 'p_' + Date.now(), name, desc, price, category, featured: false, img: uploadedProductImage || 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80' }); uploadedProductImage = ''; saveState(); renderAdmProducts(); renderHomeProducts(); alert('Produto adicionado!'); }
-    function renderAdmProducts() { document.getElementById('admProductsGrid').innerHTML = state.products.map(p => `<article class="card"><img src="${p.img}" alt="${p.name}" /><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="card-footer"><span class="price">${formatBRL(p.price)}</span><button class="btn-edit" onclick="openEditProduct('${p.id}')">EDITAR PRODUTO</button></div></article>`).join(''); }
+    function saveProductFromForm() { const name = document.getElementById('prodName').value.trim(); const desc = document.getElementById('prodDesc').value.trim() || 'Item especial da casa'; const price = parseFloat(document.getElementById('prodPrice').value); const category = document.getElementById('prodCategory').value; if (!name || Number.isNaN(price)) return alert('Informe nome e valor.'); state.products.push({ id: 'p_' + Date.now(), name, desc, price, category, featured: false, img: uploadedProductImage || FALLBACK_IMG }); uploadedProductImage = ''; saveState(); renderAdmProducts(); renderHomeProducts(); alert('Produto adicionado!'); }
+    function renderAdmProducts() { document.getElementById('admProductsGrid').innerHTML = state.products.map(p => `<article class="card"><img src="${p.img || FALLBACK_IMG}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="card-footer"><span class="price">${formatBRL(p.price)}</span><button class="btn-edit" onclick="openEditProduct('${p.id}')">EDITAR PRODUTO</button></div></article>`).join(''); }
     function openEditProduct(id) { const p = state.products.find(x => x.id === id); if (!p) return; document.getElementById('editProdId').value = p.id; document.getElementById('editProdName').value = p.name; document.getElementById('editProdDesc').value = p.desc; document.getElementById('editProdPrice').value = p.price; document.getElementById('editProdModal').classList.add('open'); }
     function saveEditedProduct() { const p = state.products.find(x => x.id === document.getElementById('editProdId').value); if (!p) return; p.name = document.getElementById('editProdName').value.trim() || p.name; p.desc = document.getElementById('editProdDesc').value.trim() || p.desc; const val = parseFloat(document.getElementById('editProdPrice').value); if (!Number.isNaN(val)) p.price = val; saveState(); closeModal('editProdModal'); renderAdmProducts(); renderHomeProducts(); }
-    function renderOrdersLists() { const renderCard = (o, next) => `<div class="order-item"><div style="display:flex;justify-content:space-between;"><strong>${o.id} • ${o.mode} • ${o.mesa} (${o.time})</strong><span class="price" style="font-size:1rem;">${formatBRL(o.total)}</span></div><div class="desc"><strong>Cliente:</strong> ${o.client} | <strong>Tel:</strong> ${o.phone}</div><div class="desc"><strong>Local:</strong> ${o.address} | <strong>Pgto:</strong> ${o.payment} ${o.change ? '(Troco p/ ' + o.change + ')' : ''}</div><div class="desc"><strong>Itens:</strong> ${o.items}</div><div style="display:flex;justify-content:space-between;align-items:center;"><span class="desc">Status: <strong>${o.status}</strong></span>${next ? `<button class="btn-edit" onclick="advanceOrder('${o.id}','${next}')">Mover p/ ${next}</button>` : ''}</div></div>`; document.getElementById('listCozinha').innerHTML = state.orders.filter(o => o.status === 'Cozinha').map(o => renderCard(o, 'Entregador')).join('') || '<p class="desc">Sem pedidos na cozinha.</p>'; document.getElementById('listEntregador').innerHTML = state.orders.filter(o => o.status === 'Entregador').map(o => renderCard(o, 'Entregue')).join('') || '<p class="desc">Sem pedidos para entrega.</p>'; document.getElementById('listPainel').innerHTML = state.orders.map(o => renderCard(o, null)).join('') || '<p class="desc">Nenhum pedido registrado.</p>'; }
-    function advanceOrder(id, status) { const o = state.orders.find(x => x.id === id); if (!o) return; o.status = status; saveState(); renderOrdersLists(); }
+
+    function renderOrdersLists() {
+      const renderCard = (o, next) => {
+        const mapsBtn = o.gps ? `<a class="btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}">Abrir Maps</a>` : '';
+        return `<div class="order-item"><div style="display:flex;justify-content:space-between;"><strong>${o.id} • ${o.mode} • ${o.mesa} (${o.time})</strong><span class="price" style="font-size:1rem;">${formatBRL(o.total)}</span></div><div class="desc"><strong>Cliente:</strong> ${o.client} | <strong>Tel:</strong> ${o.phone}</div><div class="desc"><strong>Endereço:</strong> ${o.address} | <strong>Pgto:</strong> ${o.payment} ${o.change ? '(Troco p/ ' + o.change + ')' : ''}</div><div class="desc"><strong>Itens:</strong> ${o.items}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span class="desc">Status: <strong>${o.status}</strong></span><div style="display:flex;gap:6px;flex-wrap:wrap;">${mapsBtn}${next ? `<button class="btn-edit" onclick="advanceOrder('${o.id}','${next}')">Finalizar / Mover p/ ${next}</button>` : ''}</div></div></div>`;
+      };
+      document.getElementById('listCozinha').innerHTML = state.orders.filter(o => o.status === 'Cozinha').map(o => renderCard(o, 'Entregador')).join('') || '<p class="desc">Sem pedidos na cozinha.</p>';
+      document.getElementById('listEntregador').innerHTML = state.orders.filter(o => o.status === 'Entregador').map(o => renderCard(o, 'Entregue')).join('') || '<p class="desc">Sem pedidos para entrega.</p>';
+      document.getElementById('listPainel').innerHTML = state.orders.map(o => renderCard(o, null)).join('') || '<p class="desc">Nenhum pedido registrado.</p>';
+      if (activeAdmTab === 'entregador') initOrUpdateDeliveryMap();
+    }
+
+    async function advanceOrder(id, status) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      if (status === 'Entregue' && o.mode === 'Delivery') {
+        alert('Solicitando GPS do entregador para finalizar a entrega Delivery...');
+        const gps = await requestGpsCoords();
+        if (!gps) return alert('Ative o GPS para finalizar a entrega Delivery.');
+        o.deliveryGps = gps;
+      }
+      o.status = status;
+      saveState();
+      renderOrdersLists();
+    }
+
     function switchSuperTab(tab) { document.querySelectorAll('[data-super-tab]').forEach(b => b.classList.toggle('active', b.dataset.superTab === tab)); const map = { loguins: 'superTabLoguins', cores: 'superTabCores', loja: 'superTabLoja', loginAdm: 'superTabLoginAdm' }; Object.values(map).forEach(id => document.getElementById(id).classList.add('hidden')); document.getElementById(map[tab]).classList.remove('hidden'); }
     function updatePasswords() { const a = document.getElementById('newAdmPass').value.trim(), s = document.getElementById('newSuperPass').value.trim(); if (a) state.config.admPass = a; if (s) state.config.superPass = s; saveState(); alert('Senhas atualizadas!'); }
     function updateColors() { state.config.accent = document.getElementById('colorAccent').value; state.config.bg = document.getElementById('colorBg').value; saveState(); applyConfig(); alert('Cores aplicadas!'); }
@@ -307,7 +740,16 @@
     function enterAdmDirect() { goAdm(); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    applyConfig(); renderCategories(); renderHomeProducts(); renderCartBar();
+    try {
+      saveState();
+      applyConfig();
+      renderCategories();
+      renderHomeProducts();
+      renderCartBar();
+      ensureClientLoginGate();
+    } catch (err) {
+      console.error(err);
+    }
   </script>
 </body>
 </html>
