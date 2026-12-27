@@ -14,6 +14,8 @@
       --text: #ffffff;
       --muted: #b5aba4;
       --gold: #f5b700;
+      --ok: #22c55e;
+      --off: #ef4444;
       --border: rgba(255, 90, 20, 0.24);
     }
 
@@ -38,6 +40,9 @@
     .adm-badge { background: var(--accent); color: #090909; font-size: 0.75rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; border: none; cursor: pointer; }
     .super-tag { background: var(--gold); color: #090909; font-size: 0.7rem; font-weight: 900; padding: 3px 8px; border-radius: 999px; }
     .ctx-chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--gold); font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+    .status-chip { font-size: 0.75rem; font-weight: 900; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; }
+    .status-online { background: rgba(34, 197, 94, 0.16); color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
+    .status-offline { background: rgba(239, 68, 68, 0.16); color: var(--off); border-color: rgba(239, 68, 68, 0.4); }
 
     .search-pill { background: var(--accent); color: #090909; border: none; border-radius: 999px; padding: 9px 16px; font-weight: 900; font-size: 0.84rem; cursor: pointer; white-space: nowrap; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 8px 13px; font-weight: 700; font-size: 0.8rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
@@ -81,6 +86,9 @@
     .panel-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
     .order-item { background: var(--surface-2); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
     .confirm-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+    .days-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .day-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border: 1px solid var(--border); padding: 12px 14px; border-radius: 12px; }
 
     #deliveryMap { width: 100%; height: 260px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; background: #181310; }
 
@@ -107,6 +115,7 @@
       <div class="brand-logo" id="headerLogo">🔥</div>
       <div class="brand-name">
         <span id="headerStoreName">Brasa Neon</span>
+        <span class="status-chip status-online" id="storeStatusChip">ONLINE</span>
         <span class="ctx-chip" id="sessionChip">QR Code • Mesa 01</span>
         <button class="adm-badge hidden" id="headerAdmBadge" title="3 cliques rápidos ou segure para SUPER ADM">ADM</button>
         <span class="super-tag hidden" id="headerSuperBadge">SUPER ADM</span>
@@ -139,6 +148,7 @@
         <button class="pill" data-adm-tab="garcom" onclick="switchAdmTab('garcom')">GARÇOM</button>
         <button class="pill" data-adm-tab="entregador" onclick="switchAdmTab('entregador')">ENTREGADOR</button>
         <button class="pill" data-adm-tab="painel" onclick="switchAdmTab('painel')">PAINEL DE PEDIDOS</button>
+        <button class="pill" data-adm-tab="horario" onclick="switchAdmTab('horario')">HORÁRIO</button>
         <button class="pill" data-adm-tab="qrcode" onclick="switchAdmTab('qrcode')">QR CODE</button>
       </div>
 
@@ -164,7 +174,7 @@
       </div>
 
       <div id="admTabCozinha" class="panel-box hidden">
-        <h3 style="margin-bottom:10px;">Fila da Cozinha (Todos os Pedidos)</h3>
+        <h3 style="margin-bottom:10px;">Fila da Cozinha (Todos os Pedidos do Dia)</h3>
         <div id="listCozinha"></div>
       </div>
 
@@ -184,9 +194,46 @@
         <div id="listPainel"></div>
       </div>
 
+      <div id="admTabHorario" class="panel-box hidden">
+        <h3 style="margin-bottom:10px;">Horário e Dias de Funcionamento</h3>
+        <div class="form-stack">
+          <div class="switch-row">
+            <div>
+              <strong>Avisar fora do horário (booleano)</strong>
+              <div class="desc">Ativa o aviso automático quando estiver fora do horário configurado.</div>
+            </div>
+            <input type="checkbox" id="hoursAlertEnabled" style="width:22px;height:22px;cursor:pointer;" />
+          </div>
+
+          <div class="days-grid" id="daysCheckboxes">
+            <label class="day-chip"><input type="checkbox" value="0" /> Dom</label>
+            <label class="day-chip"><input type="checkbox" value="1" /> Seg</label>
+            <label class="day-chip"><input type="checkbox" value="2" /> Ter</label>
+            <label class="day-chip"><input type="checkbox" value="3" /> Qua</label>
+            <label class="day-chip"><input type="checkbox" value="4" /> Qui</label>
+            <label class="day-chip"><input type="checkbox" value="5" /> Sex</label>
+            <label class="day-chip"><input type="checkbox" value="6" /> Sáb</label>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <small class="desc">Abre às</small>
+              <input class="input-dark" type="time" id="hoursOpen" />
+            </div>
+            <div>
+              <small class="desc">Fecha às</small>
+              <input class="input-dark" type="time" id="hoursClose" />
+            </div>
+          </div>
+
+          <input class="input-dark" type="text" id="hoursMessage" placeholder="Mensagem de fora do horário" />
+          <button class="btn-add-pill" onclick="saveHoursConfig()">Salvar Horário</button>
+        </div>
+      </div>
+
       <div id="admTabQrcode" class="panel-box hidden">
-        <h2 style="margin-bottom:8px;">📱 Gerador de QR Code (Mesa / Delivery)</h2>
-        <p class="desc" style="margin-bottom:14px;">Mesas configuradas: <strong id="qrTablesCountLabel">10</strong> mesas.</p>
+        <h2 style="margin-bottom:8px;">📱 Gerador de QR Code Fixo (Mesa / Delivery)</h2>
+        <p class="desc" style="margin-bottom:14px;">QR Code fixo permite vários pedidos. Mesas configuradas: <strong id="qrTablesCountLabel">10</strong> mesas.</p>
         <div class="form-stack">
           <select class="select-dark" id="qrMode" onchange="updateQrPreview()">
             <option value="QR Code">Atendimento por QR Code (Mesa)</option>
@@ -259,10 +306,21 @@
 
   <div class="cart-bar-wrap"><button class="cart-bar" onclick="openCartModal()"><span>🛒</span><span id="cartBarText">Ver carrinho: R$ 0,00</span></button></div>
 
+  <div class="modal-backdrop" id="closedModal">
+    <div class="modal">
+      <h3>🔴 Estamos fora do horário de atendimento</h3>
+      <p class="desc" id="closedModalText" style="margin-top:6px;">No momento não estamos funcionando.</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal('closedModal')">Fechar aviso</button>
+        <button class="btn-add-pill" onclick="closeModal('closedModal'); openAuthModal('adm');">Acesso ADM</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="clientLoginModal">
     <div class="modal">
       <h3>Cadastro para Pedir</h3>
-      <p class="desc">Preencha telefone, nome e endereço para liberar os pedidos (1 pedido por QR Code).</p>
+      <p class="desc">Preencha telefone, nome e endereço para liberar os pedidos.</p>
       <div class="form-stack" style="margin-top:12px;">
         <input class="input-dark" id="loginPhone" type="tel" placeholder="Número de telefone / WhatsApp" />
         <input class="input-dark" id="loginName" type="text" placeholder="Nome completo" />
@@ -339,8 +397,8 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const STORAGE_KEY = 'brasa_neon_app_v9';
-    const LEGACY_KEYS = ['brasa_neon_app_v8', 'brasa_neon_app_v7', 'brasa_neon_app_v6'];
+    const STORAGE_KEY = 'brasa_neon_app_v10';
+    const LEGACY_KEYS = ['brasa_neon_app_v9', 'brasa_neon_app_v8', 'brasa_neon_app_v7', 'brasa_neon_app_v6'];
     const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="#1c1613"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ff5a14" font-family="Arial,sans-serif" font-size="26" font-weight="bold">BRASA NEON</text></svg>');
 
     const defaultProducts = [
@@ -351,10 +409,23 @@
       { id: 'p5', name: 'Milk-shake', category: 'Bebidas', desc: 'Chocolate com calda de caramelo', price: 19.90, featured: false, img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80' }
     ];
 
-    const defaultConfig = { storeName: 'Brasa Neon', storeLogo: '', accent: '#ff5a14', bg: '#050505', admPass: '1234', superPass: '60557720354', admUser: 'admin', tableCount: 10, tablePrefix: 'Mesa' };
+    const defaultHours = {
+      alertEnabled: true,
+      days: [0, 1, 2, 3, 4, 5, 6],
+      open: '18:00',
+      close: '23:59',
+      message: 'Estamos fora do horário de atendimento no momento.'
+    };
 
-    function cloneDefaultState() {
-      return { config: { ...defaultConfig }, products: defaultProducts.map(p => ({ ...p })), cart: [], orders: [] };
+    const defaultConfig = {
+      storeName: 'Brasa Neon', storeLogo: '', accent: '#ff5a14', bg: '#050505',
+      admPass: '1234', superPass: '60557720354', admUser: 'admin',
+      tableCount: 10, tablePrefix: 'Mesa', hours: defaultHours
+    };
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function detectSessionContext() {
@@ -364,12 +435,12 @@
       const isDelivery = rawMode === 'delivery' || rawMesa.toLowerCase() === 'delivery';
       const mode = isDelivery ? 'Delivery' : 'QR Code';
       const mesa = isDelivery ? 'Delivery' : (rawMesa || 'Mesa 01');
-      return { mode, mesa, lockId: `${mode}:${mesa}` };
+      return { mode, mesa };
     }
 
     const sessionCtx = detectSessionContext();
-    const QR_LOCK_KEY = `brasa_qr_lock_${encodeURIComponent(sessionCtx.lockId)}`;
     const CLIENT_PROFILE_KEY = 'brasa_client_profile_v1';
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('brasa_neon_sync_v1') : null;
 
     let state = loadState();
     let activeCategory = 'Todos';
@@ -390,27 +461,103 @@
           const raw = safeStorageGet(k);
           if (raw) { parsed = JSON.parse(raw); break; }
         }
-        if (!parsed || typeof parsed !== 'object') return cloneDefaultState();
+        if (!parsed || typeof parsed !== 'object') {
+          return { config: { ...defaultConfig, hours: { ...defaultHours } }, products: defaultProducts.map(p => ({ ...p })), cart: [], orders: [] };
+        }
         const products = Array.isArray(parsed.products) && parsed.products.length
           ? parsed.products.map(p => ({ ...p, img: p.img || FALLBACK_IMG }))
           : defaultProducts.map(p => ({ ...p }));
+        const cfg = { ...defaultConfig, ...(parsed.config || {}) };
+        cfg.hours = { ...defaultHours, ...((parsed.config && parsed.config.hours) || {}) };
         return {
-          config: { ...defaultConfig, ...(parsed.config || {}) },
+          config: cfg,
           products,
           cart: Array.isArray(parsed.cart) ? parsed.cart : [],
           orders: Array.isArray(parsed.orders) ? parsed.orders : []
         };
       } catch {
-        return cloneDefaultState();
+        return { config: { ...defaultConfig, hours: { ...defaultHours } }, products: defaultProducts.map(p => ({ ...p })), cart: [], orders: [] };
       }
     }
 
-    function saveState() { safeStorageSet(STORAGE_KEY, JSON.stringify(state)); }
+    function saveState(broadcast = true) {
+      safeStorageSet(STORAGE_KEY, JSON.stringify(state));
+      if (broadcast && channel) {
+        try { channel.postMessage({ type: 'state_updated' }); } catch {}
+      }
+    }
+
+    if (channel) {
+      channel.onmessage = () => {
+        state = loadState();
+        applyConfig();
+        renderOrdersLists();
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        state = loadState();
+        applyConfig();
+        renderOrdersLists();
+      }
+    });
+
     function formatBRL(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function getClientProfile() { try { return JSON.parse(safeStorageGet(CLIENT_PROFILE_KEY) || 'null'); } catch { return null; } }
     function saveClientProfile(profile) { safeStorageSet(CLIENT_PROFILE_KEY, JSON.stringify(profile)); }
-    function hasAlreadyOrderedOnQr() { return Boolean(safeStorageGet(QR_LOCK_KEY)); }
-    function markQrOrdered(orderId) { safeStorageSet(QR_LOCK_KEY, JSON.stringify({ orderId, at: Date.now() })); }
+
+    function isStoreOpenNow() {
+      const h = state.config.hours || defaultHours;
+      const now = new Date();
+      const day = now.getDay();
+      if (!Array.isArray(h.days) || !h.days.includes(day)) return false;
+      const cur = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (h.open <= h.close) return cur >= h.open && cur <= h.close;
+      return cur >= h.open || cur <= h.close;
+    }
+
+    function updateStoreStatusBadge(showPopupIfClosed = false) {
+      const openNow = isStoreOpenNow();
+      const h = state.config.hours || defaultHours;
+      const chip = document.getElementById('storeStatusChip');
+      if (openNow) {
+        chip.textContent = 'ONLINE';
+        chip.className = 'status-chip status-online';
+      } else {
+        chip.textContent = 'FORA DO HORÁRIO';
+        chip.className = 'status-chip status-offline';
+        if (showPopupIfClosed && h.alertEnabled) {
+          document.getElementById('closedModalText').textContent = `${h.message || 'Estamos fora do horário de atendimento.'} (Horário: ${h.open} às ${h.close})`;
+          document.getElementById('closedModal').classList.add('open');
+        }
+      }
+    }
+
+    function loadHoursForm() {
+      const h = state.config.hours || defaultHours;
+      document.getElementById('hoursAlertEnabled').checked = Boolean(h.alertEnabled);
+      document.getElementById('hoursOpen').value = h.open || '18:00';
+      document.getElementById('hoursClose').value = h.close || '23:59';
+      document.getElementById('hoursMessage').value = h.message || defaultHours.message;
+      document.querySelectorAll('#daysCheckboxes input[type="checkbox"]').forEach(cb => {
+        cb.checked = Array.isArray(h.days) && h.days.includes(Number(cb.value));
+      });
+    }
+
+    function saveHoursConfig() {
+      const days = Array.from(document.querySelectorAll('#daysCheckboxes input[type="checkbox"]:checked')).map(cb => Number(cb.value));
+      state.config.hours = {
+        alertEnabled: document.getElementById('hoursAlertEnabled').checked,
+        days: days.length ? days : [0, 1, 2, 3, 4, 5, 6],
+        open: document.getElementById('hoursOpen').value || '18:00',
+        close: document.getElementById('hoursClose').value || '23:59',
+        message: document.getElementById('hoursMessage').value.trim() || defaultHours.message
+      };
+      saveState();
+      updateStoreStatusBadge(false);
+      alert('Horário de funcionamento salvo!');
+    }
 
     function openClientLoginModal() {
       const profile = getClientProfile() || {};
@@ -418,13 +565,6 @@
       document.getElementById('loginName').value = profile.name || '';
       document.getElementById('loginAddress').value = profile.address || '';
       document.getElementById('clientLoginModal').classList.add('open');
-    }
-
-    function ensureClientLoginGate() {
-      const profile = getClientProfile();
-      if (!profile || !profile.phone || !profile.name || !profile.address) {
-        openClientLoginModal();
-      }
     }
 
     function submitClientLogin() {
@@ -474,6 +614,8 @@
       document.getElementById('admUserInput').value = state.config.admUser;
       document.getElementById('headerLogo').innerHTML = state.config.storeLogo ? `<img src="${state.config.storeLogo}" alt="Logo" />` : '🔥';
       populateTableSelects();
+      loadHoursForm();
+      updateStoreStatusBadge(false);
     }
 
     function saveTableConfigFromAdm() {
@@ -507,41 +649,38 @@
       const q = (document.getElementById('homeSearchInput').value || '').trim().toLowerCase();
       const feat = state.products.find(p => p.featured) || state.products[0];
       const featEl = document.getElementById('featuredCard');
-      const locked = hasAlreadyOrderedOnQr();
 
       if (feat && !q && activeCategory === 'Todos') {
         featEl.classList.remove('hidden');
-        featEl.innerHTML = `<img src="${feat.img || FALLBACK_IMG}" alt="${feat.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" /><div><div class="tag-gold">MAIS PEDIDO</div><div class="featured-title">${feat.name}</div><p class="desc">${feat.desc}</p><div class="featured-bottom"><span class="price">${formatBRL(feat.price)}</span><button class="btn-add-pill" ${locked ? 'disabled' : ''} onclick="addToCart('${feat.id}')">${locked ? 'Limite atingido' : 'Adicionar'}</button></div></div>`;
+        featEl.innerHTML = `<img src="${feat.img || FALLBACK_IMG}" alt="${feat.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" /><div><div class="tag-gold">MAIS PEDIDO</div><div class="featured-title">${feat.name}</div><p class="desc">${feat.desc}</p><div class="featured-bottom"><span class="price">${formatBRL(feat.price)}</span><button class="btn-add-pill" onclick="addToCart('${feat.id}')">Adicionar</button></div></div>`;
       } else {
         featEl.classList.add('hidden');
       }
 
       const list = state.products.filter(p => (activeCategory === 'Todos' || p.category === activeCategory) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
-      document.getElementById('homeProductsGrid').innerHTML = list.map(p => `<article class="card"><img src="${p.img || FALLBACK_IMG}" alt="${p.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" /><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="card-footer"><span class="price">${formatBRL(p.price)}</span><button class="btn-plus" ${locked ? 'disabled' : ''} onclick="addToCart('${p.id}')">+</button></div></article>`).join('') || '<p class="desc">Nenhum produto encontrado.</p>';
+      document.getElementById('homeProductsGrid').innerHTML = list.map(p => `<article class="card"><img src="${p.img || FALLBACK_IMG}" alt="${p.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" /><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="card-footer"><span class="price">${formatBRL(p.price)}</span><button class="btn-plus" onclick="addToCart('${p.id}')">+</button></div></article>`).join('') || '<p class="desc">Nenhum produto encontrado.</p>';
     }
 
     function addToCart(id) {
-      if (hasAlreadyOrderedOnQr()) return alert('Este QR Code já realizou 1 pedido.');
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       const ex = state.cart.find(i => i.id === id);
       if (ex) ex.qty += 1; else state.cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
-      saveState();
+      saveState(false);
       renderCartBar();
     }
 
     function renderCartBar() {
       const t = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById('cartBarText').textContent = hasAlreadyOrderedOnQr() ? 'Pedido já realizado neste QR Code' : `Ver carrinho: ${formatBRL(t)}`;
+      document.getElementById('cartBarText').textContent = `Ver carrinho: ${formatBRL(t)}`;
     }
 
     function openCartModal() {
-      if (hasAlreadyOrderedOnQr()) return alert('Este QR Code permite apenas 1 pedido.');
       const box = document.getElementById('cartItemsList');
       box.innerHTML = state.cart.length ? state.cart.map((i, idx) => `<div class="order-item" style="flex-direction:row; justify-content:space-between; align-items:center;"><div><strong>${i.qty}x ${i.name}</strong><div class="desc">${formatBRL(i.price * i.qty)}</div></div><button class="btn-ghost" onclick="removeCartItem(${idx})">Remover</button></div>`).join('') : '<p class="desc">Seu carrinho está vazio.</p>';
       document.getElementById('cartModal').classList.add('open');
     }
-    function removeCartItem(idx) { state.cart.splice(idx, 1); saveState(); renderCartBar(); openCartModal(); }
+    function removeCartItem(idx) { state.cart.splice(idx, 1); saveState(false); renderCartBar(); openCartModal(); }
 
     function openConfirmOrderModal() {
       if (!state.cart.length) return alert('Adicione itens ao carrinho.');
@@ -580,7 +719,6 @@
     }
 
     async function checkoutOrder() {
-      if (hasAlreadyOrderedOnQr()) return alert('Este QR Code já foi utilizado.');
       const profile = getClientProfile();
       if (!profile || !state.cart.length) return;
 
@@ -597,6 +735,7 @@
 
       const order = {
         id: '#' + Math.floor(100 + Math.random() * 900),
+        dateKey: todayKey(),
         mode: sessionCtx.mode,
         mesa: sessionCtx.mesa,
         client: profile.name,
@@ -613,8 +752,7 @@
 
       state.orders.unshift(order);
       state.cart = [];
-      markQrOrdered(order.id);
-      saveState();
+      saveState(true);
       renderCartBar();
       renderHomeProducts();
       closeModal('confirmOrderModal');
@@ -690,8 +828,9 @@
     function switchAdmTab(tab) {
       activeAdmTab = tab;
       document.querySelectorAll('[data-adm-tab]').forEach(b => b.classList.toggle('active', b.dataset.admTab === tab));
-      ['produtos', 'cozinha', 'garcom', 'entregador', 'painel', 'qrcode'].forEach(t => document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab));
+      ['produtos', 'cozinha', 'garcom', 'entregador', 'painel', 'horario', 'qrcode'].forEach(t => document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab));
       renderOrdersLists();
+      if (tab === 'horario') loadHoursForm();
       if (tab === 'qrcode') updateQrPreview();
       if (tab === 'entregador') initOrUpdateDeliveryMap();
     }
@@ -724,24 +863,31 @@
     function saveEditedProduct() { const p = state.products.find(x => x.id === document.getElementById('editProdId').value); if (!p) return; p.name = document.getElementById('editProdName').value.trim() || p.name; p.desc = document.getElementById('editProdDesc').value.trim() || p.desc; const val = parseFloat(document.getElementById('editProdPrice').value); if (!Number.isNaN(val)) p.price = val; saveState(); closeModal('editProdModal'); renderAdmProducts(); renderHomeProducts(); }
 
     function renderOrdersLists() {
+      const today = todayKey();
+      const todayOrders = state.orders.filter(o => (o.dateKey || today) === today);
+
       const renderCard = (o, nextLabel, nextStatus) => {
         const mapsBtn = o.gps ? `<a class="btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}">Abrir Maps</a>` : '';
         return `<div class="order-item"><div style="display:flex;justify-content:space-between;"><strong>${o.id} • ${o.mode} • ${o.mesa} (${o.time})</strong><span class="price" style="font-size:1rem;">${formatBRL(o.total)}</span></div><div class="desc"><strong>Cliente:</strong> ${o.client} | <strong>Tel:</strong> ${o.phone}</div><div class="desc"><strong>Endereço:</strong> ${o.address} | <strong>Pgto:</strong> ${o.payment} ${o.change ? '(Troco p/ ' + o.change + ')' : ''}</div><div class="desc"><strong>Itens:</strong> ${o.items}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span class="desc">Status: <strong>${o.status}</strong></span><div style="display:flex;gap:6px;flex-wrap:wrap;">${mapsBtn}${nextStatus ? `<button class="btn-edit" onclick="advanceOrder('${o.id}','${nextStatus}')">${nextLabel}</button>` : ''}</div></div></div>`;
       };
 
-      document.getElementById('listCozinha').innerHTML = state.orders
-        .filter(o => o.status === 'Cozinha')
-        .map(o => o.mode === 'Delivery'
-          ? renderCard(o, 'Pronto → Entregador', 'Entregador')
-          : renderCard(o, 'Pronto → Garçom', 'Garçom'))
-        .join('') || '<p class="desc">Sem pedidos na cozinha.</p>';
+      document.getElementById('listCozinha').innerHTML = todayOrders
+        .map(o => {
+          if (o.status === 'Cozinha') {
+            return o.mode === 'Delivery'
+              ? renderCard(o, 'Pronto → Entregador', 'Entregador')
+              : renderCard(o, 'Pronto → Garçom', 'Garçom');
+          }
+          return renderCard(o, null, null);
+        })
+        .join('') || '<p class="desc">Sem pedidos hoje.</p>';
 
-      document.getElementById('listGarcom').innerHTML = state.orders
+      document.getElementById('listGarcom').innerHTML = todayOrders
         .filter(o => o.status === 'Garçom')
         .map(o => renderCard(o, 'Entregue na Mesa', 'Entregue'))
         .join('') || '<p class="desc">Sem pedidos aguardando garçom.</p>';
 
-      document.getElementById('listEntregador').innerHTML = state.orders
+      document.getElementById('listEntregador').innerHTML = todayOrders
         .filter(o => o.status === 'Entregador')
         .map(o => renderCard(o, 'GPS & Finalizar Entrega', 'Entregue'))
         .join('') || '<p class="desc">Sem pedidos para entrega.</p>';
@@ -763,7 +909,7 @@
         o.deliveryGps = gps;
       }
       o.status = status;
-      saveState();
+      saveState(true);
       renderOrdersLists();
     }
 
@@ -776,12 +922,13 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     try {
-      saveState();
+      saveState(false);
       applyConfig();
       renderCategories();
       renderHomeProducts();
       renderCartBar();
-      ensureClientLoginGate();
+      updateStoreStatusBadge(true);
+      setInterval(() => updateStoreStatusBadge(false), 30000);
     } catch (err) {
       console.error(err);
     }
