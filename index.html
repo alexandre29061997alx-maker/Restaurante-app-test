@@ -97,6 +97,12 @@
     .day-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
     .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border: 1px solid var(--border); padding: 12px 14px; border-radius: 12px; }
 
+    .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .table-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+    .table-tile.calling { background: rgba(245, 183, 0, 0.16); border: 2px solid var(--gold); box-shadow: 0 0 18px rgba(245, 183, 0, 0.22); }
+    .table-tile.occupied { border-color: var(--accent); }
+    .table-tag-calling { background: var(--gold); color: #090909; font-size: 0.7rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; align-self: flex-start; }
+
     .addon-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
     .addon-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
     .qty-stepper { display: inline-flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
@@ -147,12 +153,12 @@
     <section id="screenHome">
       <div class="table-hero-banner">
         <div>
-          <strong id="bannerTitle">Atendimento na Mesa • Pedidos direto para a Cozinha</strong>
-          <div class="desc" id="bannerSubtitle">Personalize itens, acompanhe seus pedidos e solicite o fechamento da conta.</div>
+          <strong id="bannerTitle">Mesa 01 • Peça aqui e pague no final</strong>
+          <div class="desc" id="bannerSubtitle">Sem endereço, sem telefone e sem pagamento antecipado na mesa.</div>
         </div>
         <div class="table-hero-actions">
-          <button class="btn-ghost" onclick="callWaiter()">🙋 Chamar Garçom</button>
-          <button class="btn-ghost" onclick="openBillModal()">🧾 Fechar Conta</button>
+          <button class="btn-ghost" id="btnCallWaiter" onclick="callWaiter()">🙋 Chamar Garçom</button>
+          <button class="btn-ghost" onclick="openBillModal()">🧾 Ver Conta</button>
         </div>
       </div>
 
@@ -171,7 +177,7 @@
       <div class="pills-row">
         <button class="pill active" data-adm-tab="produtos" onclick="switchAdmTab('produtos')">PRODUTOS</button>
         <button class="pill" data-adm-tab="cozinha" onclick="switchAdmTab('cozinha')">COZINHA / KDS</button>
-        <button class="pill" data-adm-tab="garcom" onclick="switchAdmTab('garcom')">GARÇOM & CHAMADOS</button>
+        <button class="pill" data-adm-tab="garcom" onclick="switchAdmTab('garcom')">MESAS & GARÇOM</button>
         <button class="pill" data-adm-tab="entregador" onclick="switchAdmTab('entregador')">ENTREGADOR</button>
         <button class="pill" data-adm-tab="painel" onclick="switchAdmTab('painel')">PAINEL DE PEDIDOS</button>
         <button class="pill" data-adm-tab="horario" onclick="switchAdmTab('horario')">HORÁRIO</button>
@@ -208,9 +214,10 @@
       </div>
 
       <div id="admTabGarcom" class="panel-box hidden">
-        <h3 style="margin-bottom:10px;">Chamados & Fechamento de Mesa</h3>
-        <div id="listServiceCalls" style="margin-bottom:14px;"></div>
-        <h3 style="margin-bottom:10px;">Entrega na Mesa (Garçom)</h3>
+        <h3 style="margin-bottom:10px;">Mapa de Mesas (Amarelo = Chamando / Conta)</h3>
+        <div class="tables-grid" id="tablesBoardGrid"></div>
+        <div class="confirm-box hidden" id="selectedTableInspector"></div>
+        <h3 style="margin:12px 0 10px;">Entrega na Mesa (Garçom)</h3>
         <div id="listGarcom"></div>
       </div>
 
@@ -345,7 +352,6 @@
     </div>
   </div>
 
-  <!-- Modal Personalizar Item (estilo NoxMenu) -->
   <div class="modal-backdrop" id="productCustomModal">
     <div class="modal">
       <img id="customProdImg" src="" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:12px;margin-bottom:10px;" />
@@ -356,11 +362,12 @@
 
       <div class="form-stack" style="margin-top:8px;">
         <select class="select-dark" id="customSizeSelect" onchange="updateCustomModalTotal()">
-          <option value="Padrão|0">Tamanho / Preparo: Padrão</option>
+          <option value="Ao ponto|0">Ponto / Tamanho: Ao ponto</option>
+          <option value="Bem passado|0">Ponto / Tamanho: Bem passado</option>
+          <option value="Mal passado|0">Ponto / Tamanho: Mal passado</option>
           <option value="Combo (+R$ 9,00)|9">Combo Batata + Refri (+R$ 9,00)</option>
-          <option value="Duplo (+R$ 12,00)|12">Versão Dupla (+R$ 12,00)</option>
         </select>
-        <input class="input-dark" id="customNoteInput" type="text" placeholder="Observações (ex: sem cebola, ponto mal passado)" />
+        <input class="input-dark" id="customNoteInput" type="text" placeholder="Observações (ex: sem cebola, trazer bebida primeiro)" />
       </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -379,27 +386,29 @@
     </div>
   </div>
 
-  <!-- Modal Meus Pedidos na Mesa -->
   <div class="modal-backdrop" id="myOrdersModal">
     <div class="modal">
       <h3>Pedidos da Sessão (<span id="myOrdersCtx">Mesa 01</span>)</h3>
       <div id="myOrdersList" style="margin:10px 0;"></div>
       <div class="modal-actions">
         <button class="btn-ghost" onclick="closeModal('myOrdersModal')">Fechar</button>
-        <button class="btn-add-pill" onclick="closeModal('myOrdersModal'); openBillModal();">Fechar Conta</button>
+        <button class="btn-add-pill" onclick="closeModal('myOrdersModal'); openBillModal();">Ver Conta</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Fechar Conta / Conferência -->
   <div class="modal-backdrop" id="billModal">
     <div class="modal">
-      <h3>Conferência & Fechar Conta</h3>
+      <h3>Conta da <span id="billTableLabel">Mesa 01</span></h3>
       <div class="confirm-box" id="billSummaryBox"></div>
+      <label class="switch-row" style="margin-bottom:10px;">
+        <span>Taxa de serviço opcional (10%)</span>
+        <input type="checkbox" id="serviceFeeCheckbox" checked onchange="renderBillSummary()" />
+      </label>
       <div class="modal-actions">
         <button class="btn-ghost" onclick="closeModal('billModal')">Voltar</button>
-        <button class="btn-ghost" onclick="printBillReceipt()">🖨️ Comprovante</button>
-        <button class="btn-add-pill" onclick="requestBillClose()">Solicitar Garçom / Pagar</button>
+        <button class="btn-ghost" onclick="printBillReceipt()">🖨️ Imprimir</button>
+        <button class="btn-add-pill" onclick="requestBillClose()">Pedir a conta</button>
       </div>
     </div>
   </div>
@@ -417,8 +426,8 @@
 
   <div class="modal-backdrop" id="clientLoginModal">
     <div class="modal">
-      <h3>Cadastro para Pedir</h3>
-      <p class="desc">Preencha telefone, nome e endereço para liberar os pedidos.</p>
+      <h3>Cadastro (Opcional na Mesa / Obrigatório Delivery)</h3>
+      <p class="desc">Na mesa você já pode pedir direto. Preencha apenas se quiser salvar dados ou pedir Delivery.</p>
       <div class="form-stack" style="margin-top:12px;">
         <input class="input-dark" id="loginPhone" type="tel" placeholder="Número de telefone / WhatsApp" />
         <input class="input-dark" id="loginName" type="text" placeholder="Nome completo" />
@@ -426,7 +435,7 @@
       </div>
       <div class="modal-actions">
         <button class="btn-ghost" onclick="closeModal('clientLoginModal')">Ver Produtos</button>
-        <button class="btn-add-pill" onclick="submitClientLogin()">Concluir Cadastro</button>
+        <button class="btn-add-pill" onclick="submitClientLogin()">Salvar Dados</button>
       </div>
     </div>
   </div>
@@ -447,31 +456,34 @@
 
   <div class="modal-backdrop" id="cartModal">
     <div class="modal">
-      <h3>Seu Carrinho</h3>
+      <h3>Seu pedido</h3>
       <div id="cartItemsList" style="margin:10px 0;"></div>
-      <div class="form-stack">
-        <select class="select-dark" id="paymentMethod">
-          <option value="PIX">PIX</option>
-          <option value="Dinheiro">Dinheiro</option>
-          <option value="Débito">Débito</option>
-          <option value="Crédito">Crédito</option>
-        </select>
-        <input class="input-dark" id="paymentChange" placeholder="Troco para quanto? (opcional)" />
+      <div class="form-stack" id="cartCheckoutExtras">
+        <input class="input-dark" id="cartClientName" type="text" placeholder="Seu nome (opcional na mesa)" />
+        <input class="input-dark" id="cartOrderNote" type="text" placeholder="Observações do pedido (opcional)" />
+        <div id="deliveryPaymentFields" class="hidden form-stack">
+          <select class="select-dark" id="paymentMethod">
+            <option value="PIX">PIX</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Débito">Débito</option>
+            <option value="Crédito">Crédito</option>
+          </select>
+          <input class="input-dark" id="paymentChange" placeholder="Troco para quanto? (opcional)" />
+        </div>
       </div>
       <div class="modal-actions">
         <button class="btn-ghost" onclick="closeModal('cartModal')">Fechar</button>
-        <button class="btn-add-pill" onclick="openConfirmOrderModal()">Enviar Pedido</button>
+        <button class="btn-add-pill" id="btnSendCart" onclick="openConfirmOrderModal()">Enviar pedido</button>
       </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="confirmOrderModal">
     <div class="modal">
-      <h3>Confirmar Dados do Pedido</h3>
-      <p class="desc" style="margin-bottom:8px;">Confira se os dados estão corretos antes de enviar para a cozinha.</p>
+      <h3>Confirmar Envio</h3>
       <div class="confirm-box" id="confirmOrderSummary"></div>
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="editClientProfile()">Corrigir Dados</button>
+        <button class="btn-ghost" onclick="editClientProfile()">Editar Dados</button>
         <button class="btn-add-pill" onclick="checkoutOrder()">Confirmar e Enviar</button>
       </div>
     </div>
@@ -495,14 +507,14 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const STORAGE_KEY = 'brasa_neon_app_v11';
-    const LEGACY_KEYS = ['brasa_neon_app_v10', 'brasa_neon_app_v9', 'brasa_neon_app_v8', 'brasa_neon_app_v7', 'brasa_neon_app_v6'];
+    const STORAGE_KEY = 'brasa_neon_app_v12';
+    const LEGACY_KEYS = ['brasa_neon_app_v11', 'brasa_neon_app_v10', 'brasa_neon_app_v9', 'brasa_neon_app_v8', 'brasa_neon_app_v7', 'brasa_neon_app_v6'];
     const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="#1c1613"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ff5a14" font-family="Arial,sans-serif" font-size="26" font-weight="bold">BRASA NEON</text></svg>');
 
     const ADDONS_CATALOG = [
       { id: 'bacon', label: 'Bacon extra', price: 5.00 },
-      { id: 'cheddar', label: 'Cheddar cremoso', price: 4.50 },
-      { id: 'molho', label: 'Molho da casa', price: 3.00 }
+      { id: 'cheddar', label: 'Cheddar extra', price: 4.00 },
+      { id: 'ovo', label: 'Ovo', price: 2.50 }
     ];
 
     const defaultProducts = [
@@ -555,6 +567,7 @@
     let deliveryMap = null, deliveryLayer = null;
     let customProductId = null;
     let customQty = 1;
+    let inspectedTable = null;
 
     function safeStorageGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
     function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
@@ -717,7 +730,14 @@
       document.getElementById('sessionChip').textContent = `${sessionCtx.mode} • ${sessionCtx.mesa}`;
       document.getElementById('bannerTitle').textContent = sessionCtx.mode === 'Delivery'
         ? 'Atendimento Delivery • GPS & Rastreamento'
-        : `Atendimento ${sessionCtx.mesa} • Pedidos direto para a Cozinha`;
+        : `${sessionCtx.mesa} • Peça aqui e pague no final`;
+      document.getElementById('bannerSubtitle').textContent = sessionCtx.mode === 'Delivery'
+        ? 'Informe seus dados e endereço para entrega.'
+        : 'Sem endereço, sem telefone e sem pagamento antecipado na mesa.';
+      document.getElementById('deliveryPaymentFields').classList.toggle('hidden', sessionCtx.mode !== 'Delivery');
+      document.getElementById('btnSendCart').textContent = sessionCtx.mode === 'Delivery'
+        ? 'Enviar pedido'
+        : `Enviar pedido da ${sessionCtx.mesa}`;
       document.getElementById('colorAccent').value = state.config.accent;
       document.getElementById('colorBg').value = state.config.bg;
       document.getElementById('storeNameInput').value = state.config.storeName;
@@ -726,6 +746,13 @@
       populateTableSelects();
       loadHoursForm();
       updateStoreStatusBadge(false);
+      refreshWaiterButtonState();
+    }
+
+    function refreshWaiterButtonState() {
+      const pending = state.calls.some(c => c.mesa === sessionCtx.mesa && c.status !== 'Atendido');
+      const btn = document.getElementById('btnCallWaiter');
+      if (btn) btn.textContent = pending ? '🙋 Garçom avisado' : '🙋 Chamar Garçom';
     }
 
     function saveTableConfigFromAdm() {
@@ -779,7 +806,7 @@
       document.getElementById('customProdImg').src = p.img || FALLBACK_IMG;
       document.getElementById('customProdName').textContent = p.name;
       document.getElementById('customProdDesc').textContent = p.desc;
-      document.getElementById('customSizeSelect').value = 'Padrão|0';
+      document.getElementById('customSizeSelect').value = 'Ao ponto|0';
       document.getElementById('customNoteInput').value = '';
       document.getElementById('customQtyValue').textContent = '1';
       document.getElementById('customAddonsList').innerHTML = ADDONS_CATALOG.map(a => `
@@ -801,7 +828,7 @@
     function updateCustomModalTotal() {
       const p = state.products.find(x => x.id === customProductId);
       if (!p) return;
-      const sizeExtra = Number((document.getElementById('customSizeSelect').value || 'Padrão|0').split('|')[1] || 0);
+      const sizeExtra = Number((document.getElementById('customSizeSelect').value || 'Ao ponto|0').split('|')[1] || 0);
       const addonsExtra = Array.from(document.querySelectorAll('.custom-addon-cb:checked')).reduce((s, cb) => s + Number(cb.dataset.price || 0), 0);
       const unit = Number(p.price) + sizeExtra + addonsExtra;
       document.getElementById('customTotalPrice').textContent = formatBRL(unit * customQty);
@@ -810,14 +837,14 @@
     function confirmCustomProductToCart() {
       const p = state.products.find(x => x.id === customProductId);
       if (!p) return;
-      const [sizeLabel, sizeExtraRaw] = (document.getElementById('customSizeSelect').value || 'Padrão|0').split('|');
+      const [sizeLabel, sizeExtraRaw] = (document.getElementById('customSizeSelect').value || 'Ao ponto|0').split('|');
       const sizeExtra = Number(sizeExtraRaw || 0);
       const addons = Array.from(document.querySelectorAll('.custom-addon-cb:checked')).map(cb => ({ label: cb.dataset.label, price: Number(cb.dataset.price || 0) }));
       const addonsExtra = addons.reduce((s, a) => s + a.price, 0);
       const note = document.getElementById('customNoteInput').value.trim();
       const unitPrice = Number(p.price) + sizeExtra + addonsExtra;
       const details = [
-        sizeLabel !== 'Padrão' ? sizeLabel : '',
+        sizeLabel,
         addons.length ? 'Extras: ' + addons.map(a => a.label).join(', ') : '',
         note ? 'Obs: ' + note : ''
       ].filter(Boolean).join(' • ');
@@ -841,6 +868,10 @@
     }
 
     function openCartModal() {
+      const profile = getClientProfile() || {};
+      if (!document.getElementById('cartClientName').value && profile.name) {
+        document.getElementById('cartClientName').value = profile.name;
+      }
       const box = document.getElementById('cartItemsList');
       box.innerHTML = state.cart.length ? state.cart.map((i, idx) => `<div class="order-item" style="flex-direction:row; justify-content:space-between; align-items:center;"><div><strong>${i.qty}x ${i.name}</strong>${i.details ? `<div class="desc">${i.details}</div>` : ''}<div class="desc">${formatBRL(i.price * i.qty)}</div></div><button class="btn-ghost" onclick="removeCartItem(${idx})">Remover</button></div>`).join('') : '<p class="desc">Seu carrinho está vazio.</p>';
       document.getElementById('cartModal').classList.add('open');
@@ -850,21 +881,23 @@
     function openConfirmOrderModal() {
       if (!state.cart.length) return alert('Adicione itens ao carrinho.');
       const profile = getClientProfile();
-      if (!profile || !profile.phone || !profile.name || !profile.address) {
+      if (sessionCtx.mode === 'Delivery' && (!profile || !profile.phone || !profile.name || !profile.address)) {
         closeModal('cartModal');
         return openClientLoginModal();
       }
       const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const clientName = document.getElementById('cartClientName').value.trim() || (profile && profile.name) || 'Cliente na Mesa';
+      const orderNote = document.getElementById('cartOrderNote').value.trim();
       const items = state.cart.map(i => `${i.qty}x ${i.name}${i.details ? ` [${i.details}]` : ''}`).join(', ');
-      const payment = document.getElementById('paymentMethod').value;
-      const change = document.getElementById('paymentChange').value.trim();
+      const payment = sessionCtx.mode === 'Delivery' ? document.getElementById('paymentMethod').value : 'Pagar no final (Mesa)';
+      const change = sessionCtx.mode === 'Delivery' ? document.getElementById('paymentChange').value.trim() : '';
 
       document.getElementById('confirmOrderSummary').innerHTML = `
         <div><strong>Atendimento:</strong> ${sessionCtx.mode} • ${sessionCtx.mesa}</div>
-        <div><strong>Nome:</strong> ${profile.name}</div>
-        <div><strong>Telefone:</strong> ${profile.phone}</div>
-        <div><strong>Endereço:</strong> ${profile.address}</div>
+        <div><strong>Cliente:</strong> ${clientName}</div>
+        ${sessionCtx.mode === 'Delivery' ? `<div><strong>Telefone:</strong> ${profile.phone}</div><div><strong>Endereço:</strong> ${profile.address}</div>` : ''}
         <div><strong>Itens:</strong> ${items}</div>
+        ${orderNote ? `<div><strong>Obs do pedido:</strong> ${orderNote}</div>` : ''}
         <div><strong>Pagamento:</strong> ${payment}${change ? ` (Troco p/ ${change})` : ''}</div>
         <div><strong>Total:</strong> <span class="price" style="font-size:1rem;">${formatBRL(total)}</span></div>
       `;
@@ -884,8 +917,8 @@
     }
 
     async function checkoutOrder() {
-      const profile = getClientProfile();
-      if (!profile || !state.cart.length) return;
+      if (!state.cart.length) return;
+      const profile = getClientProfile() || {};
 
       let gps = null;
       if (sessionCtx.mode === 'Delivery') {
@@ -894,18 +927,20 @@
       }
 
       const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const items = state.cart.map(i => `${i.qty}x ${i.name}${i.details ? ` [${i.details}]` : ''}`).join(', ');
-      const payment = document.getElementById('paymentMethod').value;
-      const change = document.getElementById('paymentChange').value.trim();
+      const clientName = document.getElementById('cartClientName').value.trim() || profile.name || 'Cliente na Mesa';
+      const orderNote = document.getElementById('cartOrderNote').value.trim();
+      const items = state.cart.map(i => `${i.qty}x ${i.name}${i.details ? ` [${i.details}]` : ''}`).join(', ') + (orderNote ? ` (Obs: ${orderNote})` : '');
+      const payment = sessionCtx.mode === 'Delivery' ? document.getElementById('paymentMethod').value : 'Pagar no final (Mesa)';
+      const change = sessionCtx.mode === 'Delivery' ? document.getElementById('paymentChange').value.trim() : '';
 
       const order = {
         id: '#' + Math.floor(100 + Math.random() * 900),
         dateKey: todayKey(),
         mode: sessionCtx.mode,
         mesa: sessionCtx.mesa,
-        client: profile.name,
-        phone: profile.phone,
-        address: profile.address,
+        client: clientName,
+        phone: profile.phone || '-',
+        address: profile.address || sessionCtx.mesa,
         gps,
         payment,
         change,
@@ -917,6 +952,7 @@
 
       state.orders.unshift(order);
       state.cart = [];
+      document.getElementById('cartOrderNote').value = '';
       saveState(true);
       renderCartBar();
       renderHomeProducts();
@@ -926,13 +962,14 @@
     }
 
     function callWaiter() {
-      state.calls.unshift({ id: 'C-' + Date.now().toString().slice(-4), mesa: sessionCtx.mesa, mode: sessionCtx.mode, type: 'Chamar Garçom', status: 'Pendente', time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
+      state.calls.unshift({ id: 'C-' + Date.now().toString().slice(-4), mesa: sessionCtx.mesa, mode: sessionCtx.mode, type: 'Chamando garçom', status: 'Pendente', time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
       saveState(true);
-      alert(`Garçom chamado para ${sessionCtx.mesa}!`);
+      refreshWaiterButtonState();
+      alert(`Garçom avisado para ${sessionCtx.mesa}!`);
     }
 
-    function getSessionOrders() {
-      return state.orders.filter(o => o.mesa === sessionCtx.mesa && o.status !== 'Cancelado');
+    function getSessionOrders(tableLabel = sessionCtx.mesa) {
+      return state.orders.filter(o => o.mesa === tableLabel && o.status !== 'Cancelado' && o.status !== 'Encerrado');
     }
 
     function openMyOrdersModal() {
@@ -945,32 +982,45 @@
     }
 
     function openBillModal() {
+      document.getElementById('billTableLabel').textContent = sessionCtx.mesa;
+      renderBillSummary();
+      document.getElementById('billModal').classList.add('open');
+    }
+
+    function renderBillSummary() {
       const list = getSessionOrders();
-      const total = list.reduce((s, o) => s + Number(o.total || 0), 0);
+      const subtotal = list.reduce((s, o) => s + Number(o.total || 0), 0);
+      const includeFee = document.getElementById('serviceFeeCheckbox').checked;
+      const fee = includeFee ? subtotal * 0.10 : 0;
+      const total = subtotal + fee;
       document.getElementById('billSummaryBox').innerHTML = `
         <div><strong>Sessão:</strong> ${sessionCtx.mode} • ${sessionCtx.mesa}</div>
-        <div><strong>Pedidos na conta:</strong> ${list.length}</div>
         <div><strong>Itens:</strong> ${list.map(o => `${o.id}: ${o.items}`).join(' | ') || 'Sem itens'}</div>
+        <div><strong>Subtotal:</strong> ${formatBRL(subtotal)}</div>
+        <div><strong>Taxa de serviço (10%):</strong> ${formatBRL(fee)}</div>
         <div><strong>Total a pagar:</strong> <span class="price" style="font-size:1.1rem;">${formatBRL(total)}</span></div>
       `;
-      document.getElementById('billModal').classList.add('open');
     }
 
     function requestBillClose() {
       const list = getSessionOrders();
-      const total = list.reduce((s, o) => s + Number(o.total || 0), 0);
-      state.calls.unshift({ id: 'F-' + Date.now().toString().slice(-4), mesa: sessionCtx.mesa, mode: sessionCtx.mode, type: `Fechar Conta (${formatBRL(total)})`, status: 'Pendente', time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
+      const subtotal = list.reduce((s, o) => s + Number(o.total || 0), 0);
+      const fee = document.getElementById('serviceFeeCheckbox').checked ? subtotal * 0.10 : 0;
+      const total = subtotal + fee;
+      state.calls.unshift({ id: 'F-' + Date.now().toString().slice(-4), mesa: sessionCtx.mesa, mode: sessionCtx.mode, type: `Pediu a conta (${formatBRL(total)})`, status: 'Pendente', time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
       saveState(true);
       closeModal('billModal');
-      alert('Solicitação de fechamento enviada ao Garçom/Caixa!');
+      alert('Solicitação de conta enviada! A mesa ficará amarela no painel.');
     }
 
     function printBillReceipt() {
       const list = getSessionOrders();
-      const total = list.reduce((s, o) => s + Number(o.total || 0), 0);
+      const subtotal = list.reduce((s, o) => s + Number(o.total || 0), 0);
+      const fee = document.getElementById('serviceFeeCheckbox').checked ? subtotal * 0.10 : 0;
+      const total = subtotal + fee;
       const win = window.open('', '_blank');
       if (!win) return alert('Permita pop-ups para imprimir.');
-      win.document.write(`<!DOCTYPE html><html><head><title>Comprovante</title><style>body{font-family:monospace;padding:18px;max-width:340px}</style></head><body><h3>${state.config.storeName}</h3><p>${sessionCtx.mode} • ${sessionCtx.mesa}</p><hr/>${list.map(o => `<div>${o.id} (${o.time}) - ${formatBRL(o.total)}<br/><small>${o.items}</small></div>`).join('<br/>')}<hr/><strong>TOTAL: ${formatBRL(total)}</strong><script>window.print()</script></body></html>`);
+      win.document.write(`<!DOCTYPE html><html><head><title>Comprovante</title><style>body{font-family:monospace;padding:18px;max-width:340px}</style></head><body><h3>${state.config.storeName}</h3><p>${sessionCtx.mode} • ${sessionCtx.mesa}</p><hr/>${list.map(o => `<div>${o.id} (${o.time}) - ${formatBRL(o.total)}<br/><small>${o.items}</small></div>`).join('<br/>')}<hr/><div>Subtotal: ${formatBRL(subtotal)}</div><div>Taxa (10%): ${formatBRL(fee)}</div><strong>TOTAL: ${formatBRL(total)}</strong><script>window.print()</script></body></html>`);
       win.document.close();
     }
 
@@ -1085,19 +1135,93 @@
     function openEditProduct(id) { const p = state.products.find(x => x.id === id); if (!p) return; document.getElementById('editProdId').value = p.id; document.getElementById('editProdName').value = p.name; document.getElementById('editProdDesc').value = p.desc; document.getElementById('editProdPrice').value = p.price; document.getElementById('editProdModal').classList.add('open'); }
     function saveEditedProduct() { const p = state.products.find(x => x.id === document.getElementById('editProdId').value); if (!p) return; p.name = document.getElementById('editProdName').value.trim() || p.name; p.desc = document.getElementById('editProdDesc').value.trim() || p.desc; const val = parseFloat(document.getElementById('editProdPrice').value); if (!Number.isNaN(val)) p.price = val; saveState(); closeModal('editProdModal'); renderAdmProducts(); renderHomeProducts(); }
 
-    function resolveCall(id) {
-      const c = state.calls.find(x => x.id === id);
-      if (c) { c.status = 'Atendido'; saveState(true); renderOrdersLists(); }
+    function resolveTableCalls(tableLabel) {
+      state.calls.forEach(c => { if (c.mesa === tableLabel && c.status !== 'Atendido') c.status = 'Atendido'; });
+      saveState(true);
+      refreshWaiterButtonState();
+      renderOrdersLists();
+      inspectTable(tableLabel);
+    }
+
+    function closeTableAccount(tableLabel) {
+      if (!confirm(`Encerrar a conta da ${tableLabel}?`)) return;
+      state.orders.forEach(o => { if (o.mesa === tableLabel && o.status !== 'Cancelado') o.status = 'Encerrado'; });
+      resolveTableCalls(tableLabel);
+      alert(`Conta da ${tableLabel} encerrada!`);
+    }
+
+    function launchItemOnTable(tableLabel) {
+      const p = state.products[0];
+      if (!p) return;
+      state.orders.unshift({
+        id: '#' + Math.floor(100 + Math.random() * 900),
+        dateKey: todayKey(),
+        mode: 'QR Code',
+        mesa: tableLabel,
+        client: 'Lançado pelo Garçom',
+        phone: '-',
+        address: tableLabel,
+        payment: 'Pagar no final (Mesa)',
+        items: `1x ${p.name}`,
+        total: p.price,
+        status: 'Cozinha',
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      });
+      saveState(true);
+      renderOrdersLists();
+      inspectTable(tableLabel);
+    }
+
+    function inspectTable(tableLabel) {
+      inspectedTable = tableLabel;
+      const box = document.getElementById('selectedTableInspector');
+      const orders = getSessionOrders(tableLabel);
+      const calls = state.calls.filter(c => c.mesa === tableLabel && c.status !== 'Atendido');
+      const total = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong>${tableLabel}</strong>
+          <strong class="price" style="font-size:1rem;">${formatBRL(total)}</strong>
+        </div>
+        <div class="desc">${calls.length ? calls.map(c => c.type + ' às ' + c.time).join(' • ') : 'Sem chamados pendentes.'}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          ${calls.length ? `<button class="btn-add-pill" onclick="resolveTableCalls('${tableLabel}')">Já atendi</button>` : ''}
+          <button class="btn-ghost" onclick="launchItemOnTable('${tableLabel}')">+ Lançar itens</button>
+          <button class="btn-ghost" onclick="closeTableAccount('${tableLabel}')">Fechar conta</button>
+        </div>
+      `;
+    }
+
+    function renderTablesBoard() {
+      const c = Math.max(1, Math.min(50, Number(state.config.tableCount) || 10));
+      const p = (state.config.tablePrefix || 'Mesa').trim();
+      const cards = [];
+      for (let i = 1; i <= c; i++) {
+        const label = `${p} ${String(i).padStart(2, '0')}`;
+        const orders = getSessionOrders(label);
+        const total = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+        const calling = state.calls.some(call => call.mesa === label && call.status !== 'Atendido');
+        const occupied = total > 0;
+        const cls = calling ? 'calling' : (occupied ? 'occupied' : '');
+        cards.push(`
+          <div class="table-tile ${cls}" onclick="inspectTable('${label}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${label}</strong>
+              ${calling ? '<span class="table-tag-calling">Chamando</span>' : `<span class="desc">${occupied ? 'Aberta' : 'Livre'}</span>`}
+            </div>
+            <strong style="color:${calling ? 'var(--gold)' : 'var(--accent)'};">${occupied ? formatBRL(total) : 'R$ 0,00'}</strong>
+          </div>
+        `);
+      }
+      document.getElementById('tablesBoardGrid').innerHTML = cards.join('');
+      if (inspectedTable) inspectTable(inspectedTable);
     }
 
     function renderOrdersLists() {
+      renderTablesBoard();
       const today = todayKey();
       const todayOrders = state.orders.filter(o => (o.dateKey || today) === today);
-
-      const pendingCalls = state.calls.filter(c => c.status !== 'Atendido');
-      document.getElementById('listServiceCalls').innerHTML = pendingCalls.length
-        ? pendingCalls.map(c => `<div class="order-item"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>${c.mesa} • ${c.type} (${c.time})</strong><button class="btn-edit" onclick="resolveCall('${c.id}')">Atendido</button></div></div>`).join('')
-        : '<p class="desc">Nenhum chamado pendente.</p>';
 
       const renderCard = (o, nextLabel, nextStatus) => {
         const mapsBtn = o.gps ? `<a class="btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}">Abrir Maps</a>` : '';
