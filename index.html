@@ -42,7 +42,6 @@
     .ctx-chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--gold); font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
     .status-chip { font-size: 0.75rem; font-weight: 900; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; }
     .status-online { background: rgba(34, 197, 94, 0.16); color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
-    .status-offline { background: rgba(239, 68, 68, 0.16); color: var(--off); border-color: rgba(239, 68, 68, 0.4); }
 
     .search-pill { background: var(--accent); color: #090909; border: none; border-radius: 999px; padding: 9px 16px; font-weight: 900; font-size: 0.84rem; cursor: pointer; white-space: nowrap; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 8px 13px; font-weight: 700; font-size: 0.8rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -93,8 +92,6 @@
     .panel-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
     .order-item { background: var(--surface-2); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; border-left: 4px solid var(--accent); }
     .confirm-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
-    .days-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .day-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
     .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border: 1px solid var(--border); padding: 12px 14px; border-radius: 12px; }
 
     .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -180,7 +177,6 @@
         <button class="pill" data-adm-tab="garcom" onclick="switchAdmTab('garcom')">MESAS & GARÇOM</button>
         <button class="pill" data-adm-tab="entregador" onclick="switchAdmTab('entregador')">ENTREGADOR</button>
         <button class="pill" data-adm-tab="painel" onclick="switchAdmTab('painel')">PAINEL DE PEDIDOS</button>
-        <button class="pill" data-adm-tab="horario" onclick="switchAdmTab('horario')">HORÁRIO</button>
         <button class="pill" data-adm-tab="qrcode" onclick="switchAdmTab('qrcode')">QR CODE</button>
       </div>
 
@@ -230,43 +226,6 @@
       <div id="admTabPainel" class="panel-box hidden">
         <h3 style="margin-bottom:10px;">Painel Geral de Pedidos</h3>
         <div id="listPainel"></div>
-      </div>
-
-      <div id="admTabHorario" class="panel-box hidden">
-        <h3 style="margin-bottom:10px;">Horário e Dias de Funcionamento</h3>
-        <div class="form-stack">
-          <div class="switch-row">
-            <div>
-              <strong>Avisar fora do horário (booleano)</strong>
-              <div class="desc">Ativa o aviso automático quando estiver fora do horário configurado.</div>
-            </div>
-            <input type="checkbox" id="hoursAlertEnabled" style="width:22px;height:22px;cursor:pointer;" />
-          </div>
-
-          <div class="days-grid" id="daysCheckboxes">
-            <label class="day-chip"><input type="checkbox" value="0" /> Dom</label>
-            <label class="day-chip"><input type="checkbox" value="1" /> Seg</label>
-            <label class="day-chip"><input type="checkbox" value="2" /> Ter</label>
-            <label class="day-chip"><input type="checkbox" value="3" /> Qua</label>
-            <label class="day-chip"><input type="checkbox" value="4" /> Qui</label>
-            <label class="day-chip"><input type="checkbox" value="5" /> Sex</label>
-            <label class="day-chip"><input type="checkbox" value="6" /> Sáb</label>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div>
-              <small class="desc">Abre às</small>
-              <input class="input-dark" type="time" id="hoursOpen" />
-            </div>
-            <div>
-              <small class="desc">Fecha às</small>
-              <input class="input-dark" type="time" id="hoursClose" />
-            </div>
-          </div>
-
-          <input class="input-dark" type="text" id="hoursMessage" placeholder="Mensagem de fora do horário" />
-          <button class="btn-add-pill" onclick="saveHoursConfig()">Salvar Horário</button>
-        </div>
       </div>
 
       <div id="admTabQrcode" class="panel-box hidden">
@@ -413,17 +372,6 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="closedModal">
-    <div class="modal">
-      <h3>🔴 Estamos fora do horário de atendimento</h3>
-      <p class="desc" id="closedModalText" style="margin-top:6px;">No momento não estamos funcionando.</p>
-      <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal('closedModal')">Fechar aviso</button>
-        <button class="btn-add-pill" onclick="closeModal('closedModal'); openAuthModal('adm');">Acesso ADM</button>
-      </div>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="clientLoginModal">
     <div class="modal">
       <h3>Cadastro (Opcional na Mesa / Obrigatório Delivery)</h3>
@@ -525,18 +473,10 @@
       { id: 'p5', name: 'Milk-shake', category: 'Bebidas', desc: 'Chocolate com calda de caramelo', price: 19.90, featured: false, img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80' }
     ];
 
-    const defaultHours = {
-      alertEnabled: true,
-      days: [0, 1, 2, 3, 4, 5, 6],
-      open: '18:00',
-      close: '23:59',
-      message: 'Estamos fora do horário de atendimento no momento.'
-    };
-
     const defaultConfig = {
       storeName: 'Brasa Neon', storeLogo: '', accent: '#ff5a14', bg: '#050505',
       admPass: '1234', superPass: '60557720354', admUser: 'admin',
-      tableCount: 10, tablePrefix: 'Mesa', hours: defaultHours
+      tableCount: 10, tablePrefix: 'Mesa'
     };
 
     function todayKey() {
@@ -581,13 +521,13 @@
           if (raw) { parsed = JSON.parse(raw); break; }
         }
         if (!parsed || typeof parsed !== 'object') {
-          return { config: { ...defaultConfig, hours: { ...defaultHours } }, products: defaultProducts.map(p => ({ ...p })), cart: [], orders: [], calls: [] };
+          return { config: { ...defaultConfig }, products: defaultProducts.map(p => ({ ...p })), cart: [], orders: [], calls: [] };
         }
         const products = Array.isArray(parsed.products) && parsed.products.length
           ? parsed.products.map(p => ({ ...p, img: p.img || FALLBACK_IMG }))
           : defaultProducts.map(p => ({ ...p }));
         const cfg = { ...defaultConfig, ...(parsed.config || {}) };
-        cfg.hours = { ...defaultHours, ...((parsed.config && parsed.config.hours) || {}) };
+        delete cfg.hours;
         return {
           config: cfg,
           products,
@@ -596,7 +536,7 @@
           calls: Array.isArray(parsed.calls) ? parsed.calls : []
         };
       } catch {
-        return { config: { ...defaultConfig, hours: { ...defaultHours } }, products: defaultProducts.map(p => ({ ...p })), cart: [], orders: [], calls: [] };
+        return { config: { ...defaultConfig }, products: defaultProducts.map(p => ({ ...p })), cart: [], orders: [], calls: [] };
       }
     }
 
@@ -626,58 +566,6 @@
     function formatBRL(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function getClientProfile() { try { return JSON.parse(safeStorageGet(CLIENT_PROFILE_KEY) || 'null'); } catch { return null; } }
     function saveClientProfile(profile) { safeStorageSet(CLIENT_PROFILE_KEY, JSON.stringify(profile)); }
-
-    function isStoreOpenNow() {
-      const h = state.config.hours || defaultHours;
-      const now = new Date();
-      const day = now.getDay();
-      if (!Array.isArray(h.days) || !h.days.includes(day)) return false;
-      const cur = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      if (h.open <= h.close) return cur >= h.open && cur <= h.close;
-      return cur >= h.open || cur <= h.close;
-    }
-
-    function updateStoreStatusBadge(showPopupIfClosed = false) {
-      const openNow = isStoreOpenNow();
-      const h = state.config.hours || defaultHours;
-      const chip = document.getElementById('storeStatusChip');
-      if (openNow) {
-        chip.textContent = 'ONLINE';
-        chip.className = 'status-chip status-online';
-      } else {
-        chip.textContent = 'FORA DO HORÁRIO';
-        chip.className = 'status-chip status-offline';
-        if (showPopupIfClosed && h.alertEnabled) {
-          document.getElementById('closedModalText').textContent = `${h.message || 'Estamos fora do horário de atendimento.'} (Horário: ${h.open} às ${h.close})`;
-          document.getElementById('closedModal').classList.add('open');
-        }
-      }
-    }
-
-    function loadHoursForm() {
-      const h = state.config.hours || defaultHours;
-      document.getElementById('hoursAlertEnabled').checked = Boolean(h.alertEnabled);
-      document.getElementById('hoursOpen').value = h.open || '18:00';
-      document.getElementById('hoursClose').value = h.close || '23:59';
-      document.getElementById('hoursMessage').value = h.message || defaultHours.message;
-      document.querySelectorAll('#daysCheckboxes input[type="checkbox"]').forEach(cb => {
-        cb.checked = Array.isArray(h.days) && h.days.includes(Number(cb.value));
-      });
-    }
-
-    function saveHoursConfig() {
-      const days = Array.from(document.querySelectorAll('#daysCheckboxes input[type="checkbox"]:checked')).map(cb => Number(cb.value));
-      state.config.hours = {
-        alertEnabled: document.getElementById('hoursAlertEnabled').checked,
-        days: days.length ? days : [0, 1, 2, 3, 4, 5, 6],
-        open: document.getElementById('hoursOpen').value || '18:00',
-        close: document.getElementById('hoursClose').value || '23:59',
-        message: document.getElementById('hoursMessage').value.trim() || defaultHours.message
-      };
-      saveState();
-      updateStoreStatusBadge(false);
-      alert('Horário de funcionamento salvo!');
-    }
 
     function openClientLoginModal() {
       const profile = getClientProfile() || {};
@@ -743,9 +631,10 @@
       document.getElementById('storeNameInput').value = state.config.storeName;
       document.getElementById('admUserInput').value = state.config.admUser;
       document.getElementById('headerLogo').innerHTML = state.config.storeLogo ? `<img src="${state.config.storeLogo}" alt="Logo" />` : '🔥';
+      const chip = document.getElementById('storeStatusChip');
+      chip.textContent = 'ONLINE';
+      chip.className = 'status-chip status-online';
       populateTableSelects();
-      loadHoursForm();
-      updateStoreStatusBadge(false);
       refreshWaiterButtonState();
     }
 
@@ -1099,13 +988,13 @@
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => admBadge.addEventListener(ev, () => clearTimeout(admLongPressTimer)));
 
     function switchAdmTab(tab) {
-      activeAdmTab = tab;
-      document.querySelectorAll('[data-adm-tab]').forEach(b => b.classList.toggle('active', b.dataset.admTab === tab));
-      ['produtos', 'cozinha', 'garcom', 'entregador', 'painel', 'horario', 'qrcode'].forEach(t => document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab));
+      const validTabs = ['produtos', 'cozinha', 'garcom', 'entregador', 'painel', 'qrcode'];
+      activeAdmTab = validTabs.includes(tab) ? tab : 'produtos';
+      document.querySelectorAll('[data-adm-tab]').forEach(b => b.classList.toggle('active', b.dataset.admTab === activeAdmTab));
+      validTabs.forEach(t => document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== activeAdmTab));
       renderOrdersLists();
-      if (tab === 'horario') loadHoursForm();
-      if (tab === 'qrcode') updateQrPreview();
-      if (tab === 'entregador') initOrUpdateDeliveryMap();
+      if (activeAdmTab === 'qrcode') updateQrPreview();
+      if (activeAdmTab === 'entregador') initOrUpdateDeliveryMap();
     }
 
     function initOrUpdateDeliveryMap() {
@@ -1284,8 +1173,6 @@
       renderCategories();
       renderHomeProducts();
       renderCartBar();
-      updateStoreStatusBadge(true);
-      setInterval(() => updateStoreStatusBadge(false), 30000);
     } catch (err) {
       console.error(err);
     }
