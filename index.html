@@ -3,21 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Brasa Neon — Cardápio, QR Code, ADM & Impressão Automática</title>
+  <title>Brasa Neon — Cardápio, QR Code, ADM & Super ADM</title>
   <style>
     :root {
       --accent: #ff5a14;
-      --accent-soft: rgba(255, 90, 20, 0.16);
       --bg: #050505;
       --surface: #120d0a;
       --surface-2: #1c1613;
       --text: #ffffff;
       --muted: #b5aba4;
       --gold: #f5b700;
-      --ok: #22c55e;
-      --danger: #ef4444;
       --border: rgba(255, 90, 20, 0.24);
-      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -28,19 +24,19 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #170d08 0%, var(--bg) 42%);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 105px;
+      padding-bottom: 98px;
     }
 
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(5, 5, 5, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 5, 5, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       padding: 12px 16px;
       display: flex;
       align-items: center;
@@ -57,8 +53,8 @@
     }
 
     .brand-logo {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       border: 2px solid var(--accent);
       background: var(--surface-2);
@@ -68,7 +64,6 @@
       font-size: 20px;
       overflow: hidden;
       flex-shrink: 0;
-      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .brand-logo img {
@@ -90,9 +85,9 @@
     .adm-badge {
       background: var(--accent);
       color: #090909;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 900;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       border: none;
       cursor: pointer;
@@ -103,7 +98,7 @@
       color: #090909;
       font-size: 0.7rem;
       font-weight: 900;
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
     }
 
@@ -128,18 +123,12 @@
       font-weight: 700;
       font-size: 0.8rem;
       cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--accent);
-      background: #261d18;
     }
 
     .container {
-      max-width: 1020px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px 16px;
     }
 
     .home-search-box {
@@ -149,9 +138,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       align-items: center;
-      box-shadow: var(--shadow);
     }
 
     .home-search-box input {
@@ -179,12 +167,11 @@
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 999px;
-      padding: 9px 15px;
+      padding: 9px 14px;
       font-weight: 800;
       font-size: 0.82rem;
       white-space: nowrap;
       cursor: pointer;
-      transition: 0.2s ease;
     }
 
     .pill.active {
@@ -193,39 +180,23 @@
       border-color: var(--accent);
     }
 
-    /* DESTAQUE PROFISSIONAL */
     .featured-card {
-      background: linear-gradient(135deg, #1a100b 0%, #100b08 100%);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 12px;
       display: grid;
-      grid-template-columns: 185px 1fr;
-      gap: 16px;
-      margin-bottom: 22px;
+      grid-template-columns: 150px 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
       align-items: center;
-      box-shadow: var(--shadow);
     }
 
-    .featured-img-wrap {
+    .featured-card img {
       width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #1c1613;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .featured-img-wrap img {
-      width: 100%;
-      height: 100%;
+      height: 145px;
       object-fit: cover;
-      display: block;
-      transition: transform 0.35s ease;
-    }
-
-    .featured-card:hover .featured-img-wrap img {
-      transform: scale(1.05);
+      border-radius: 12px;
     }
 
     .tag-gold {
@@ -237,16 +208,16 @@
     }
 
     .featured-title {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 900;
-      line-height: 1.1;
+      line-height: 1.05;
       margin: 4px 0 6px;
     }
 
     .desc {
       color: var(--muted);
       font-size: 0.86rem;
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
     .featured-bottom {
@@ -255,7 +226,6 @@
       justify-content: space-between;
       margin-top: 12px;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
     .price {
@@ -269,15 +239,9 @@
       color: #090909;
       border: none;
       border-radius: 999px;
-      padding: 10px 18px;
+      padding: 9px 18px;
       font-weight: 900;
       cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .btn-add-pill:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
     }
 
     .section-heading {
@@ -288,74 +252,35 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
 
-    @media (max-width: 820px) {
-      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
     @media (max-width: 560px) {
-      .featured-card { grid-template-columns: 1fr; }
-      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .featured-card { grid-template-columns: 120px 1fr; }
+      .grid-2 { gap: 10px; }
     }
 
-    /* CARDS DE PRODUTO COM FOTO PROFISSIONAL */
     .card {
       background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 18px;
       padding: 10px;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
-      transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .card:hover {
-      border-color: var(--border);
-      transform: translateY(-2px);
-    }
-
-    .card-img-wrap {
+    .card img {
       width: 100%;
-      aspect-ratio: 4 / 3;
+      height: 135px;
+      object-fit: cover;
       border-radius: 12px;
-      overflow: hidden;
       margin-bottom: 10px;
       background: var(--surface-2);
-      position: relative;
-    }
-
-    .card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.35s ease;
-    }
-
-    .card:hover .card-img-wrap img {
-      transform: scale(1.06);
-    }
-
-    .card-cat-badge {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(5, 5, 5, 0.78);
-      backdrop-filter: blur(4px);
-      color: #fff;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .card h3 {
-      font-size: 1.03rem;
+      font-size: 1.05rem;
       font-weight: 800;
       margin-bottom: 4px;
     }
@@ -394,32 +319,11 @@
       text-transform: uppercase;
     }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
     .form-stack {
       display: flex;
       flex-direction: column;
       gap: 10px;
       margin-bottom: 14px;
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    @media (max-width: 560px) {
-      .form-grid-2 { grid-template-columns: 1fr; }
     }
 
     .input-orange {
@@ -447,20 +351,10 @@
       outline: none;
     }
 
-    .field-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 4px;
-      display: block;
-    }
-
     .row-end {
       display: flex;
       justify-content: flex-end;
       margin-bottom: 16px;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     .panel-box {
@@ -469,20 +363,14 @@
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: var(--shadow);
     }
 
-    .status-pill {
-      display: inline-flex;
+    .kitchen-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.4);
+      margin-bottom: 12px;
     }
 
     .order-item {
@@ -493,7 +381,6 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .qr-preview-box {
@@ -555,7 +442,7 @@
     }
 
     .cart-bar {
-      max-width: 988px;
+      max-width: 948px;
       margin: 0 auto;
       background: var(--accent);
       color: #090909;
@@ -589,7 +476,7 @@
 
     .modal {
       width: 100%;
-      max-width: 470px;
+      max-width: 460px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -602,61 +489,23 @@
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; flex-wrap: wrap; }
     .hidden { display: none !important; }
 
-    .toast {
-      position: fixed;
-      top: 76px;
-      right: 16px;
-      background: #1c1613;
-      border: 1px solid var(--accent);
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      z-index: 99;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-8px);
-      transition: 0.25s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Cupom térmico invisível na tela, visível só na impressão */
-    #thermalPrintArea {
-      display: none;
-    }
+    .ticket-print { display: none; }
 
     @media print {
-      body * {
-        visibility: hidden !important;
-      }
-      #thermalPrintArea, #thermalPrintArea * {
-        visibility: visible !important;
-      }
-      #thermalPrintArea {
+      body.printing-ticket > *:not(#printTicketRoot) { display: none !important; }
+      #printTicketRoot {
         display: block !important;
-        position: fixed;
-        inset: 0;
         width: 80mm;
-        background: #fff !important;
-        color: #000 !important;
-        font-family: 'Courier New', monospace;
+        font-family: monospace;
         font-size: 12px;
-        padding: 8px;
-        line-height: 1.35;
+        color: #000;
+        background: #fff;
+        padding: 4px;
       }
     }
   </style>
 </head>
 <body>
-
-  <div class="toast" id="toastBox"></div>
-  <div id="thermalPrintArea"></div>
 
   <header class="topbar">
     <div class="brand-wrap">
@@ -669,8 +518,6 @@
     </div>
 
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-      <button class="btn-ghost" id="btnTabQrCode" onclick="goQrCode()">QR CODE</button>
-      <button class="btn-ghost" id="btnOpenAdm" onclick="openAuthModal('adm')">ADM</button>
       <button class="btn-ghost hidden" id="btnBackHome" onclick="goHome()">Cardápio</button>
       <button class="search-pill" id="btnTopSearch" onclick="focusSearch()">🔍 PESQUISAR</button>
     </div>
@@ -678,14 +525,14 @@
 
   <main class="container">
 
-    <!-- TELA 1: INICIAL -->
+    <!-- TELA 1: INICIAL (CARDÁPIO) -->
     <section id="screenHome">
       <div class="home-search-box">
         <span>🔎</span>
         <input
           id="homeSearchInput"
           type="text"
-          placeholder="Pesquisar produto... (ou digite ADM)"
+          placeholder="Pesquisar produto..."
           oninput="handleHomeSearchInput(this.value)"
           onkeydown="handleHomeSearchKey(event)"
         />
@@ -700,158 +547,75 @@
       <div class="grid-2" id="homeProductsGrid"></div>
     </section>
 
-    <!-- ABA QR CODE -->
-    <section id="screenQrCode" class="hidden">
-      <div class="panel-box">
-        <h2 style="margin-bottom:8px;">📱 Gerador de QR Code (Mesa / Delivery)</h2>
-        <p class="desc" style="margin-bottom:14px;">
-          Mesas cadastradas no SUPER ADM: <strong id="qrTablesCountLabel">10</strong> mesas.
-        </p>
-
-        <div class="form-stack">
-          <select class="select-dark" id="qrMode" onchange="updateQrPreview()">
-            <option value="QR Code">Atendimento por QR Code (Mesa)</option>
-            <option value="Delivery">Atendimento por Delivery</option>
-          </select>
-
-          <select class="select-dark" id="qrMesa" onchange="updateQrPreview()"></select>
-
-          <input class="input-dark" id="qrCustomUrl" type="text" placeholder="URL base opcional (ex: https://seusite.com/index.html)" oninput="updateQrPreview()" />
-        </div>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-add-pill" onclick="printAllQrPdf()">🖨️ Gerar Todos os QR Codes em PDF</button>
-          <button class="btn-ghost" onclick="applyQrToCurrentSession()">Usar Este Atendimento Agora</button>
-          <button class="btn-ghost" onclick="copyQrLink()">Copiar Link</button>
-          <button class="btn-ghost" onclick="goPedidosResumo()">Ver Pedidos</button>
-        </div>
-
-        <div class="qr-preview-box">
-          <img id="qrImage" alt="QR Code gerado" />
-          <strong id="qrLabel">QR Code — Mesa 01</strong>
-          <small class="desc" id="qrLinkText" style="word-break:break-all;"></small>
-        </div>
-
-        <div class="qr-batch-grid" id="qrBatchGrid"></div>
-      </div>
-    </section>
-
     <!-- TELA 2: ADM -->
     <section id="screenAdm" class="hidden">
       <div class="pills-row">
         <button class="pill active" data-adm-tab="produtos" onclick="switchAdmTab('produtos')">PRODUTOS</button>
-        <button class="pill" data-adm-tab="impressora" onclick="switchAdmTab('impressora')">🖨️ IMPRESSORA</button>
-        <button class="pill" data-adm-tab="senha" onclick="switchAdmTab('senha')">🔒 SENHA ADM</button>
+        <button class="pill" data-adm-tab="qrcode" onclick="switchAdmTab('qrcode')">QR CODE</button>
         <button class="pill" data-adm-tab="entregador" onclick="switchAdmTab('entregador')">ENTREGADOR</button>
         <button class="pill" data-adm-tab="cozinha" onclick="switchAdmTab('cozinha')">COZINHA</button>
         <button class="pill" data-adm-tab="painel" onclick="switchAdmTab('painel')">PAINEL DE PEDIDOS</button>
       </div>
 
-      <!-- PRODUTOS -->
       <div id="admTabProdutos">
-        <div class="panel-box">
-          <h3 style="margin-bottom:10px;">Cadastrar Novo Produto</h3>
-          <div class="form-stack">
-            <input class="input-orange" id="prodName" type="text" placeholder="NOME DO PRODUTO" />
-            <input class="input-orange" id="prodDesc" type="text" placeholder="DESCRIÇÃO / ACOMPANHAMENTO" />
-            <div class="form-grid-2">
-              <input class="input-orange" id="prodPrice" type="number" step="0.01" placeholder="VALOR (EX: 32.90)" />
-              <select class="select-dark" id="prodCategory">
-                <option value="Porções">Porções</option>
-                <option value="Burgers">Burgers</option>
-                <option value="Hot dogs">Hot dogs</option>
-                <option value="Bebidas">Bebidas</option>
-              </select>
-            </div>
-            <input class="input-dark" id="prodImageUrl" type="text" placeholder="URL da foto (opcional — ou faça upload abaixo)" />
-            <label class="input-orange" style="text-align:center; cursor:pointer;">
-              UPLOAD IMAGEM DO PRODUTO
-              <input type="file" id="prodImageFile" accept="image/*" style="display:none;" onchange="handleProdImageUpload(event)" />
-            </label>
-            <small class="desc" id="prodImageStatus">Nenhuma imagem selecionada.</small>
-          </div>
+        <div class="form-stack">
+          <input class="input-orange" id="prodName" type="text" placeholder="NOME DO PRODUTO" />
+          <input class="input-orange" id="prodDesc" type="text" placeholder="DESCRIÇÃO \ ACOMPANHAMENTO" />
+          <input class="input-orange" id="prodPrice" type="number" step="0.01" placeholder="VALOR (EX: 32.90)" />
+          <select class="select-dark" id="prodCategory">
+            <option value="Porções">Porções</option>
+            <option value="Burgers">Burgers</option>
+            <option value="Hot dogs">Hot dogs</option>
+            <option value="Bebidas">Bebidas</option>
+          </select>
+          <label class="input-orange" style="text-align:center; cursor:pointer;">
+            UPLOAD IMAGEM DO PRODUTO
+            <input type="file" id="prodImageFile" accept="image/*" style="display:none;" onchange="handleProdImageUpload(event)" />
+          </label>
+          <small class="desc" id="prodImageStatus">Nenhuma imagem selecionada.</small>
+        </div>
 
-          <div class="row-end" style="margin-bottom:0;">
-            <button class="btn-add-pill" onclick="saveProductFromForm()">ADICIONAR PRODUTO</button>
-          </div>
+        <div class="row-end">
+          <button class="btn-add-pill" onclick="saveProductFromForm()">ADICIONAR PRODUTOS</button>
         </div>
 
         <div class="grid-2" id="admProductsGrid"></div>
       </div>
 
-      <!-- IMPRESSORA AUTOMÁTICA (REDE IP / PORTA 9100) -->
-      <div id="admTabImpressora" class="panel-box hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-          <h3>Configuração de Impressora de Rede (Automática)</h3>
-          <span class="status-pill" id="printerStatusBadge">Pronta • Auto-Print Ativo</span>
-        </div>
-        <p class="desc" style="margin-bottom:14px;">
-          Configure o IP, Gateway, Porta RAW (9100) e DHCP da impressora térmica. Ao finalizar um pedido, o sistema tenta enviar automaticamente para o Bridge local (sem abrir a janela de confirmação) ou executa o cupom térmico diretamente.
-        </p>
+      <!-- ABA FIXA QR CODE DENTRO DO ADM -->
+      <div id="admTabQrcode" class="hidden">
+        <div id="qrCodePanel" class="panel-box">
+          <h2 style="margin-bottom:8px;">📱 Gerador de QR Code (Mesa / Delivery)</h2>
+          <p class="desc" style="margin-bottom:14px;">
+            Mesas cadastradas no SUPER ADM: <strong id="qrTablesCountLabel">10</strong> mesas.
+          </p>
 
-        <div class="form-grid-2" style="margin-bottom:12px;">
-          <div>
-            <label class="field-label">IP da Impressora</label>
-            <input class="input-dark" id="printerIp" type="text" placeholder="10.0.0.2" />
-          </div>
-          <div>
-            <label class="field-label">Gateway</label>
-            <input class="input-dark" id="printerGateway" type="text" placeholder="10.0.0.1" />
-          </div>
-          <div>
-            <label class="field-label">Porta (RAW / ESC-POS)</label>
-            <input class="input-dark" id="printerPort" type="number" placeholder="9100" />
-          </div>
-          <div>
-            <label class="field-label">DHCP</label>
-            <select class="select-dark" id="printerDhcp">
-              <option value="Enable">Enable</option>
-              <option value="Disable">Disable</option>
+          <div class="form-stack">
+            <select class="select-dark" id="qrMode" onchange="updateQrPreview()">
+              <option value="QR Code">Atendimento por QR Code (Mesa)</option>
+              <option value="Delivery">Atendimento por Delivery</option>
             </select>
-          </div>
-        </div>
 
-        <div class="form-stack">
-          <div>
-            <label class="field-label">Impressão Automática ao Finalizar Pedido</label>
-            <select class="select-dark" id="printerAutoPrint">
-              <option value="true">Ativada (enviar automaticamente)</option>
-              <option value="false">Desativada (imprimir manualmente)</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">Endereço do Bridge Local (opcional p/ porta 9100 sem janela)</label>
-            <input class="input-dark" id="printerBridgeUrl" type="text" placeholder="http://127.0.0.1:9101/print" />
-          </div>
-        </div>
+            <select class="select-dark" id="qrMesa" onchange="updateQrPreview()"></select>
 
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-          <button class="btn-add-pill" onclick="savePrinterConfig()">💾 Salvar Config. da Impressora</button>
-          <button class="btn-ghost" onclick="testPrintOrder()">🖨️ Testar Impressão Agora</button>
-        </div>
-      </div>
+            <input class="input-dark" id="qrCustomUrl" type="text" placeholder="URL base opcional (ex: https://seusite.com/index.html)" oninput="updateQrPreview()" />
+          </div>
 
-      <!-- ALTERAR SENHA ADM (APÓS ENTRAR NO ADM) -->
-      <div id="admTabSenha" class="panel-box hidden">
-        <h3 style="margin-bottom:8px;">Alterar Senha do ADM</h3>
-        <p class="desc" style="margin-bottom:14px;">
-          Senha padrão inicial: <strong>1234</strong>. Você pode alterá-la aqui a qualquer momento enquanto estiver logado no ADM.
-        </p>
-        <div class="form-stack">
-          <div>
-            <label class="field-label">Senha Atual</label>
-            <input class="input-dark" id="admCurrentPassInput" type="password" placeholder="Digite a senha atual (padrão: 1234)" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-add-pill" onclick="printAllQrPdf()">🖨️ Gerar Todos os QR Codes em PDF</button>
+            <button class="btn-ghost" onclick="applyQrToCurrentSession()">Usar Este Atendimento Agora</button>
+            <button class="btn-ghost" onclick="copyQrLink()">Copiar Link</button>
+            <button class="btn-ghost" onclick="goPedidosResumo()">Ver Pedidos</button>
           </div>
-          <div>
-            <label class="field-label">Nova Senha ADM</label>
-            <input class="input-dark" id="admNewPassInput" type="password" placeholder="Digite a nova senha" />
+
+          <div class="qr-preview-box">
+            <img id="qrImage" alt="QR Code gerado" />
+            <strong id="qrLabel">QR Code — Mesa 01</strong>
+            <small class="desc" id="qrLinkText" style="word-break:break-all;"></small>
           </div>
-          <div>
-            <label class="field-label">Confirmar Nova Senha</label>
-            <input class="input-dark" id="admConfirmPassInput" type="password" placeholder="Repita a nova senha" />
-          </div>
+
+          <div class="qr-batch-grid" id="qrBatchGrid"></div>
         </div>
-        <button class="btn-add-pill" onclick="changeAdmPasswordInside()">🔒 Atualizar Senha ADM</button>
       </div>
 
       <div id="admTabEntregador" class="panel-box hidden">
@@ -861,6 +625,11 @@
 
       <div id="admTabCozinha" class="panel-box hidden">
         <h3 style="margin-bottom:10px;">Fila da Cozinha</h3>
+        <div class="kitchen-toolbar">
+          <button class="btn-add-pill" id="btnAutoPrintToggle" onclick="toggleAutoPrintKitchen()">Impressão automática: ON</button>
+          <button class="btn-ghost" onclick="playKitchenBeep()">🔊 Testar som</button>
+          <button class="btn-ghost" onclick="clearPrintedIds()">Limpar fila impressa</button>
+        </div>
         <div id="listCozinha"></div>
       </div>
 
@@ -884,9 +653,9 @@
         <h3>Quantidade de Mesas e PDF de QR Codes</h3>
         <p class="desc" style="margin-bottom:12px;">Defina quantas mesas o estabelecimento possui para gerar todos os QR Codes em PDF para impressão.</p>
         <div class="form-stack">
-          <label class="field-label">Quantidade de Mesas</label>
+          <label class="desc">Quantidade de Mesas</label>
           <input class="input-dark" id="superTableCount" type="number" min="1" max="200" value="10" />
-          <label class="field-label">Prefixo da Mesa</label>
+          <label class="desc">Prefixo da Mesa</label>
           <input class="input-dark" id="superTablePrefix" type="text" value="Mesa" />
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn-add-pill" onclick="saveTableConfig()">Salvar Quantidade de Mesas</button>
@@ -908,9 +677,9 @@
       <div id="superTabCores" class="panel-box hidden">
         <h3>Cores do Aplicativo</h3>
         <div class="form-stack">
-          <label class="field-label">Cor Principal / Botões</label>
+          <label class="desc">Cor Principal / Botões</label>
           <input class="input-dark" type="color" id="colorAccent" value="#ff5a14" />
-          <label class="field-label">Cor de Fundo</label>
+          <label class="desc">Cor de Fundo</label>
           <input class="input-dark" type="color" id="colorBg" value="#050505" />
           <button class="btn-add-pill" onclick="updateColors()">Aplicar Cores</button>
         </div>
@@ -952,7 +721,7 @@
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <h3 id="authTitle">Login ADM</h3>
-      <p class="desc" id="authSubtitle">Digite a senha para entrar (padrão: 1234).</p>
+      <p class="desc" id="authSubtitle">Digite a senha para entrar.</p>
       <div class="form-stack" style="margin-top:12px;">
         <input class="input-dark" type="password" id="authPasswordInput" placeholder="Senha" onkeydown="if(event.key==='Enter') confirmAuth()" />
       </div>
@@ -1001,19 +770,18 @@
         <input class="input-dark" id="editProdName" placeholder="Nome" />
         <input class="input-dark" id="editProdDesc" placeholder="Descrição" />
         <input class="input-dark" id="editProdPrice" type="number" step="0.01" placeholder="Valor" />
-        <input class="input-dark" id="editProdImg" placeholder="URL da foto" />
       </div>
       <div class="modal-actions">
-        <button class="btn-danger" onclick="deleteProductFromModal()">Excluir</button>
         <button class="btn-ghost" onclick="closeModal('editProdModal')">Cancelar</button>
         <button class="btn-add-pill" onclick="saveEditedProduct()">Salvar</button>
       </div>
     </div>
   </div>
 
+  <div id="printTicketRoot" class="ticket-print" aria-hidden="true"></div>
+
   <script>
-    const STORAGE_KEY = 'brasa_neon_app_v5';
-    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85';
+    const STORAGE_KEY = 'brasa_neon_app_v4';
 
     const defaultState = {
       config: {
@@ -1026,69 +794,54 @@
         admUser: 'admin',
         tableCount: 10,
         tablePrefix: 'Mesa',
-        printer: {
-          ip: '10.0.0.2',
-          gateway: '10.0.0.1',
-          port: 9100,
-          dhcp: 'Enable',
-          autoPrint: true,
-          bridgeUrl: 'http://127.0.0.1:9101/print'
-        }
+        autoPrintKitchen: true,
+        printedOrderIds: []
       },
       products: [
         {
           id: 'p1',
           name: 'Chama Dupla',
           category: 'Burgers',
-          desc: 'Dois blends artesanais na brasa, duplo cheddar cremoso e molho especial',
+          desc: 'Dois burgers e duplo cheddar',
           price: 44.90,
           featured: true,
-          img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=85'
+          img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80'
         },
         {
           id: 'p2',
           name: 'Smash Neon',
           category: 'Burgers',
-          desc: 'Pão brioche selado, blend 180g, cheddar derretido e picles artesanal',
+          desc: 'Pão brioche, blend 180 g, cheddar',
           price: 32.90,
           featured: false,
-          img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85'
+          img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80'
         },
         {
           id: 'p3',
           name: 'Batata Crocante',
           category: 'Porções',
-          desc: 'Batata frita sequinha com cheddar cremoso e bacon crocante',
+          desc: 'Cheddar derretido e bacon',
           price: 24.90,
           featured: false,
-          img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=85'
+          img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80'
         },
         {
           id: 'p4',
-          name: 'Hot Dog na Brasa',
+          name: 'Hot Dog',
           category: 'Hot dogs',
-          desc: 'Salsicha defumada na brasa, molho da casa e batata palha fina',
+          desc: 'Salsicha na brasa e batata palha',
           price: 18.90,
           featured: false,
-          img: 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=800&q=85'
+          img: 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=600&q=80'
         },
         {
           id: 'p5',
-          name: 'Milk-shake Especial',
+          name: 'Milk-shake',
           category: 'Bebidas',
-          desc: 'Chocolate belga cremoso com calda quente de caramelo salgado',
+          desc: 'Chocolate com calda de caramelo',
           price: 19.90,
           featured: false,
-          img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=85'
-        },
-        {
-          id: 'p6',
-          name: 'Refrigerante Gelado',
-          category: 'Bebidas',
-          desc: 'Lata 350ml servida trincando com gelo e limão',
-          price: 7.50,
-          featured: false,
-          img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=85'
+          img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80'
         }
       ],
       cart: [],
@@ -1124,14 +877,7 @@
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
         return {
-          config: {
-            ...defaultState.config,
-            ...(parsed.config || {}),
-            printer: {
-              ...defaultState.config.printer,
-              ...((parsed.config && parsed.config.printer) || {})
-            }
-          },
+          config: { ...defaultState.config, ...(parsed.config || {}) },
           products: Array.isArray(parsed.products) ? parsed.products : defaultState.products,
           cart: Array.isArray(parsed.cart) ? parsed.cart : [],
           orders: Array.isArray(parsed.orders) ? parsed.orders : defaultState.orders
@@ -1145,20 +891,8 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toastBox');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 3200);
-    }
-
     function formatBRL(val) {
       return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function safeImg(url) {
-      return url && url.trim() ? url.trim() : FALLBACK_IMG;
     }
 
     function getTablesList() {
@@ -1203,137 +937,87 @@
         ? `<img src="${state.config.storeLogo}" alt="Logo" />`
         : '🔥';
 
-      // Carrega campos da impressora no ADM
-      const p = state.config.printer || defaultState.config.printer;
-      document.getElementById('printerIp').value = p.ip || '10.0.0.2';
-      document.getElementById('printerGateway').value = p.gateway || '10.0.0.1';
-      document.getElementById('printerPort').value = p.port || 9100;
-      document.getElementById('printerDhcp').value = p.dhcp || 'Enable';
-      document.getElementById('printerAutoPrint').value = String(p.autoPrint !== false);
-      document.getElementById('printerBridgeUrl').value = p.bridgeUrl || '';
-      document.getElementById('printerStatusBadge').textContent = p.autoPrint
-        ? `IP ${p.ip}:${p.port} • Auto-Print Ativo`
-        : `IP ${p.ip}:${p.port} • Manual`;
-
       populateTableSelects();
+      updateAutoPrintButton();
     }
 
-    function savePrinterConfig() {
-      const ip = document.getElementById('printerIp').value.trim() || '10.0.0.2';
-      const gateway = document.getElementById('printerGateway').value.trim() || '10.0.0.1';
-      const port = parseInt(document.getElementById('printerPort').value, 10) || 9100;
-      const dhcp = document.getElementById('printerDhcp').value;
-      const autoPrint = document.getElementById('printerAutoPrint').value === 'true';
-      const bridgeUrl = document.getElementById('printerBridgeUrl').value.trim();
+    function updateAutoPrintButton() {
+      const btn = document.getElementById('btnAutoPrintToggle');
+      if (!btn) return;
+      const active = state.config.autoPrintKitchen !== false;
+      btn.textContent = `Impressão automática: ${active ? 'ON' : 'OFF'}`;
+    }
 
-      state.config.printer = { ip, gateway, port, dhcp, autoPrint, bridgeUrl };
+    function toggleAutoPrintKitchen() {
+      state.config.autoPrintKitchen = state.config.autoPrintKitchen === false;
       saveState();
-      applyConfig();
-      showToast(`Impressora salva: ${ip}:${port} (DHCP: ${dhcp})`);
+      updateAutoPrintButton();
     }
 
-    function buildThermalText(order) {
-      const p = state.config.printer || defaultState.config.printer;
-      return [
-        `==============================`,
-        `  ${(state.config.storeName || 'BRASA NEON').toUpperCase()}`,
-        `==============================`,
-        `Pedido: ${order.id}   Hora: ${order.time}`,
-        `Modo: ${order.mode} | ${order.mesa}`,
-        `Cliente: ${order.client}`,
-        `Tel: ${order.phone}`,
-        `Local: ${order.address}`,
-        `------------------------------`,
-        `ITENS:`,
-        `${order.items}`,
-        `------------------------------`,
-        `Pagamento: ${order.payment}${order.change ? ` (Troco p/ ${order.change})` : ''}`,
-        `TOTAL: ${formatBRL(order.total)}`,
-        `------------------------------`,
-        `IP: ${p.ip}:${p.port} | DHCP: ${p.dhcp}`,
-        `\n\n\n`
-      ].join('\n');
+    function clearPrintedIds() {
+      state.config.printedOrderIds = [];
+      saveState();
+      alert('Fila de pedidos já impressos limpa.');
     }
 
-    async function printOrderAutomatically(order, force = false) {
-      const p = state.config.printer || defaultState.config.printer;
-      if (!force && !p.autoPrint) return;
-
-      const receiptText = buildThermalText(order);
-
-      // 1) Tenta enviar silenciosamente via Bridge HTTP local para o IP:9100 (sem janela)
-      if (p.bridgeUrl) {
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 2200);
-          const resp = await fetch(p.bridgeUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              ip: p.ip,
-              gateway: p.gateway,
-              port: Number(p.port),
-              dhcp: p.dhcp,
-              text: receiptText,
-              order
-            }),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-          if (resp.ok) {
-            showToast(`🖨️ Pedido ${order.id} impresso em ${p.ip}:${p.port}!`);
-            return;
-          }
-        } catch {
-          // Segue para fallback local silencioso/térmico
-        }
-      }
-
-      // 2) Fallback: monta o cupom térmico 80mm e aciona impressão
-      const area = document.getElementById('thermalPrintArea');
-      area.innerHTML = `<pre style="white-space:pre-wrap; margin:0;">${receiptText}</pre>`;
-      showToast(`🖨️ Preparado p/ ${p.ip}:${p.port} (use o Bridge p/ silenciar popup)`);
-      window.print();
+    function playKitchenBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.value = 880;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch {}
     }
 
-    function testPrintOrder() {
-      const fakeOrder = {
-        id: '#TESTE',
-        mode: 'QR Code',
-        mesa: 'Mesa 01',
-        client: 'Teste de Rede',
-        phone: '-',
-        address: `Gateway ${state.config.printer.gateway}`,
-        payment: 'PIX',
-        change: '',
-        items: '1x Chama Dupla\n1x Batata Crocante',
-        total: 69.80,
-        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+    function buildKitchenTicketHtml(o) {
+      return `
+        <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+          <strong>${state.config.storeName || 'Brasa Neon'}</strong><br/>
+          COZINHA • ${o.id} (${o.time || ''})
+        </div>
+        <div><strong>Modo:</strong> ${o.mode || '-'} | <strong>Local:</strong> ${o.mesa || '-'}</div>
+        <div><strong>Cliente:</strong> ${o.client || '-'} (${o.phone || '-'})</div>
+        <div><strong>End/Obs:</strong> ${o.address || '-'}</div>
+        <div style="border-top:1px dashed #000;margin:6px 0;padding-top:6px;">
+          <strong>ITENS:</strong><br/>${o.items}
+        </div>
+        <div style="border-top:1px dashed #000;padding-top:6px;">
+          <strong>Pgto:</strong> ${o.payment || '-'} ${o.change ? `(Troco p/ ${o.change})` : ''}<br/>
+          <strong>Total:</strong> ${formatBRL(o.total)}
+        </div>
+      `;
+    }
+
+    function printKitchenOrderById(id) {
+      const o = state.orders.find(item => item.id === id);
+      if (o) printKitchenOrder(o, true);
+    }
+
+    function printKitchenOrder(order, force = false) {
+      state.config.printedOrderIds = Array.isArray(state.config.printedOrderIds) ? state.config.printedOrderIds : [];
+      if (!force && state.config.printedOrderIds.includes(order.id)) return;
+
+      playKitchenBeep();
+      const root = document.getElementById('printTicketRoot');
+      root.innerHTML = buildKitchenTicketHtml(order);
+      document.body.classList.add('printing-ticket');
+
+      const cleanup = () => {
+        document.body.classList.remove('printing-ticket');
+        window.removeEventListener('afterprint', cleanup);
       };
-      printOrderAutomatically(fakeOrder, true);
-    }
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      setTimeout(cleanup, 1200);
 
-    function changeAdmPasswordInside() {
-      const cur = document.getElementById('admCurrentPassInput').value.trim();
-      const nw = document.getElementById('admNewPassInput').value.trim();
-      const cf = document.getElementById('admConfirmPassInput').value.trim();
-
-      if (cur !== state.config.admPass) {
-        return showToast('❌ Senha atual incorreta!');
+      if (!state.config.printedOrderIds.includes(order.id)) {
+        state.config.printedOrderIds.push(order.id);
+        saveState();
       }
-      if (!nw || nw.length < 4) {
-        return showToast('A nova senha deve ter pelo menos 4 caracteres.');
-      }
-      if (nw !== cf) {
-        return showToast('❌ A confirmação da senha não confere.');
-      }
-
-      state.config.admPass = nw;
-      saveState();
-      document.getElementById('admCurrentPassInput').value = '';
-      document.getElementById('admNewPassInput').value = '';
-      document.getElementById('admConfirmPassInput').value = '';
-      showToast('✅ Senha do ADM alterada com sucesso!');
     }
 
     function saveTableConfig() {
@@ -1344,7 +1028,7 @@
       saveState();
       populateTableSelects();
       updateQrPreview();
-      showToast(`Quantidade de mesas atualizada para ${count}!`);
+      alert(`Quantidade de mesas atualizada para ${count}!`);
     }
 
     function renderCategories() {
@@ -1409,11 +1093,9 @@
       if (featured && !q && activeCategory === 'Todos') {
         featEl.classList.remove('hidden');
         featEl.innerHTML = `
-          <div class="featured-img-wrap">
-            <img src="${safeImg(featured.img)}" alt="${featured.name}" onerror="this.src='${FALLBACK_IMG}'" />
-          </div>
+          <img src="${featured.img}" alt="${featured.name}" />
           <div>
-            <div class="tag-gold">⭐ MAIS PEDIDO</div>
+            <div class="tag-gold">MAIS PEDIDO</div>
             <div class="featured-title">${featured.name}</div>
             <p class="desc">${featured.desc}</p>
             <div class="featured-bottom">
@@ -1434,10 +1116,7 @@
 
       document.getElementById('homeProductsGrid').innerHTML = list.map(p => `
         <article class="card">
-          <div class="card-img-wrap">
-            <span class="card-cat-badge">${p.category}</span>
-            <img src="${safeImg(p.img)}" alt="${p.name}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
-          </div>
+          <img src="${p.img}" alt="${p.name}" />
           <h3>${p.name}</h3>
           <p class="desc">${p.desc}</p>
           <div class="card-footer">
@@ -1456,7 +1135,6 @@
       else state.cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
       saveState();
       renderCartBar();
-      showToast(`+1 ${prod.name} no carrinho`);
     }
 
     function renderCartBar() {
@@ -1504,7 +1182,7 @@
     }
 
     function checkoutOrder() {
-      if (!state.cart.length) return showToast('Adicione itens ao carrinho.');
+      if (!state.cart.length) return alert('Adicione itens ao carrinho.');
       const mode = document.getElementById('orderMode').value;
       const mesa = document.getElementById('orderMesa').value;
       const client = document.getElementById('clientName').value.trim() || 'Cliente';
@@ -1535,11 +1213,11 @@
       saveState();
       renderCartBar();
       closeModal('cartModal');
-      renderOrdersLists();
-      showToast(`Pedido ${newOrder.id} enviado!`);
-
-      // Aciona impressão automática conforme config do ADM
-      printOrderAutomatically(newOrder, false);
+      goAdm();
+      switchAdmTab('cozinha');
+      if (state.config.autoPrintKitchen !== false) {
+        printKitchenOrder(newOrder);
+      }
     }
 
     function buildQrLinkForTable(mesa, mode = 'QR Code') {
@@ -1597,7 +1275,7 @@
 
       const win = window.open('', '_blank');
       if (!win) {
-        return showToast('Permita pop-ups para gerar o PDF.');
+        return alert('Permita pop-ups no navegador para gerar o PDF de impressão.');
       }
       win.document.write(`
         <!DOCTYPE html>
@@ -1635,7 +1313,7 @@
       const mesa = document.getElementById('qrMesa').value || 'Mesa 01';
       const link = buildQrLinkForTable(mesa, mode);
       navigator.clipboard?.writeText(link);
-      showToast('Link do QR Code copiado!');
+      alert('Link do QR Code copiado!');
     }
 
     function applyQrToCurrentSession() {
@@ -1670,20 +1348,20 @@
           closeModal('authModal');
           goSuperAdm();
         } else {
-          showToast('Senha de SUPER ADM incorreta.');
+          alert('Senha de SUPER ADM incorreta.');
         }
       } else {
         if (pass === state.config.admPass) {
           closeModal('authModal');
           goAdm();
         } else {
-          showToast('Senha de ADM incorreta.');
+          alert('Senha de ADM incorreta.');
         }
       }
     }
 
     function hideAllScreens() {
-      ['screenHome', 'screenQrCode', 'screenAdm', 'screenSuperAdm'].forEach(id => {
+      ['screenHome', 'screenAdm', 'screenSuperAdm'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
     }
@@ -1697,22 +1375,18 @@
       renderHomeProducts();
     }
 
-    function goQrCode() {
-      hideAllScreens();
-      document.getElementById('screenQrCode').classList.remove('hidden');
-      document.getElementById('btnBackHome').classList.remove('hidden');
-      updateQrPreview();
-    }
-
     function goAdm() {
       hideAllScreens();
       document.getElementById('screenAdm').classList.remove('hidden');
       document.getElementById('headerAdmBadge').classList.remove('hidden');
       document.getElementById('headerSuperBadge').classList.add('hidden');
       document.getElementById('btnBackHome').classList.remove('hidden');
-      applyConfig();
       renderAdmProducts();
       renderOrdersLists();
+      const activeTabBtn = document.querySelector('[data-adm-tab].active');
+      if (activeTabBtn && activeTabBtn.dataset.admTab === 'qrcode') {
+        updateQrPreview();
+      }
     }
 
     function goSuperAdm() {
@@ -1744,16 +1418,12 @@
       document.querySelectorAll('[data-adm-tab]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.admTab === tab);
       });
-      const map = {
-        produtos: 'admTabProdutos',
-        impressora: 'admTabImpressora',
-        senha: 'admTabSenha',
-        entregador: 'admTabEntregador',
-        cozinha: 'admTabCozinha',
-        painel: 'admTabPainel'
-      };
-      Object.values(map).forEach(id => document.getElementById(id).classList.add('hidden'));
-      document.getElementById(map[tab]).classList.remove('hidden');
+      ['produtos', 'qrcode', 'entregador', 'cozinha', 'painel'].forEach(t => {
+        document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'qrcode') {
+        updateQrPreview();
+      }
       renderOrdersLists();
     }
 
@@ -1773,8 +1443,7 @@
       const desc = document.getElementById('prodDesc').value.trim() || 'Item especial da casa';
       const price = parseFloat(document.getElementById('prodPrice').value);
       const category = document.getElementById('prodCategory').value;
-      const urlInput = document.getElementById('prodImageUrl').value.trim();
-      if (!name || Number.isNaN(price)) return showToast('Informe nome e valor do produto.');
+      if (!name || Number.isNaN(price)) return alert('Informe nome e valor do produto.');
 
       state.products.push({
         id: 'p_' + Date.now(),
@@ -1783,35 +1452,31 @@
         price,
         category,
         featured: false,
-        img: uploadedProductImage || urlInput || FALLBACK_IMG
+        img: uploadedProductImage || 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80'
       });
 
       uploadedProductImage = '';
       document.getElementById('prodName').value = '';
       document.getElementById('prodDesc').value = '';
       document.getElementById('prodPrice').value = '';
-      document.getElementById('prodImageUrl').value = '';
       document.getElementById('prodImageFile').value = '';
       document.getElementById('prodImageStatus').textContent = 'Nenhuma imagem selecionada.';
 
       saveState();
       renderAdmProducts();
       renderHomeProducts();
-      showToast('Produto adicionado com sucesso!');
+      alert('Produto adicionado!');
     }
 
     function renderAdmProducts() {
       document.getElementById('admProductsGrid').innerHTML = state.products.map(p => `
         <article class="card">
-          <div class="card-img-wrap">
-            <span class="card-cat-badge">${p.category}</span>
-            <img src="${safeImg(p.img)}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" />
-          </div>
+          <img src="${p.img}" alt="${p.name}" />
           <h3>${p.name}</h3>
           <p class="desc">${p.desc}</p>
           <div class="card-footer">
             <span class="price">${formatBRL(p.price)}</span>
-            <button class="btn-edit" onclick="openEditProduct('${p.id}')">EDITAR</button>
+            <button class="btn-edit" onclick="openEditProduct('${p.id}')">EDITAR PRODUTO</button>
           </div>
         </article>
       `).join('');
@@ -1824,7 +1489,6 @@
       document.getElementById('editProdName').value = p.name;
       document.getElementById('editProdDesc').value = p.desc;
       document.getElementById('editProdPrice').value = p.price;
-      document.getElementById('editProdImg').value = p.img || '';
       document.getElementById('editProdModal').classList.add('open');
     }
 
@@ -1836,27 +1500,14 @@
       p.desc = document.getElementById('editProdDesc').value.trim() || p.desc;
       const val = parseFloat(document.getElementById('editProdPrice').value);
       if (!Number.isNaN(val)) p.price = val;
-      const imgUrl = document.getElementById('editProdImg').value.trim();
-      if (imgUrl) p.img = imgUrl;
       saveState();
       closeModal('editProdModal');
       renderAdmProducts();
       renderHomeProducts();
-      showToast('Produto atualizado!');
-    }
-
-    function deleteProductFromModal() {
-      const id = document.getElementById('editProdId').value;
-      state.products = state.products.filter(item => item.id !== id);
-      saveState();
-      closeModal('editProdModal');
-      renderAdmProducts();
-      renderHomeProducts();
-      showToast('Produto removido.');
     }
 
     function renderOrdersLists() {
-      const renderCard = (o, nextStatus) => `
+      const renderCard = (o, nextStatus, showPrint = false) => `
         <div class="order-item">
           <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <strong>${o.id} • ${o.mode || 'QR Code'} • ${o.mesa || '-'} (${o.time || ''})</strong>
@@ -1868,7 +1519,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:8px; flex-wrap:wrap;">
             <span class="desc">Status: <strong>${o.status}</strong></span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn-ghost" onclick='printOrderAutomatically(${JSON.stringify(o)}, true)'>🖨️ Imprimir</button>
+              ${showPrint ? `<button class="btn-ghost" onclick="printKitchenOrderById('${o.id}')">🖨️ Imprimir</button>` : ''}
               ${nextStatus ? `<button class="btn-edit" onclick="advanceOrder('${o.id}', '${nextStatus}')">Mover p/ ${nextStatus}</button>` : ''}
             </div>
           </div>
@@ -1876,13 +1527,13 @@
       `;
 
       document.getElementById('listCozinha').innerHTML =
-        state.orders.filter(o => o.status === 'Cozinha').map(o => renderCard(o, 'Entregador')).join('') || '<p class="desc">Sem pedidos na cozinha.</p>';
+        state.orders.filter(o => o.status === 'Cozinha').map(o => renderCard(o, 'Entregador', true)).join('') || '<p class="desc">Sem pedidos na cozinha.</p>';
 
       document.getElementById('listEntregador').innerHTML =
-        state.orders.filter(o => o.status === 'Entregador').map(o => renderCard(o, 'Entregue')).join('') || '<p class="desc">Sem pedidos para entrega.</p>';
+        state.orders.filter(o => o.status === 'Entregador').map(o => renderCard(o, 'Entregue', false)).join('') || '<p class="desc">Sem pedidos para entrega.</p>';
 
       document.getElementById('listPainel').innerHTML =
-        state.orders.map(o => renderCard(o, null)).join('') || '<p class="desc">Nenhum pedido registrado.</p>';
+        state.orders.map(o => renderCard(o, null, false)).join('') || '<p class="desc">Nenhum pedido registrado.</p>';
     }
 
     function advanceOrder(id, status) {
@@ -1916,7 +1567,7 @@
       saveState();
       document.getElementById('newAdmPass').value = '';
       document.getElementById('newSuperPass').value = '';
-      showToast('Senhas atualizadas com sucesso!');
+      alert('Senhas atualizadas com sucesso!');
     }
 
     function updateColors() {
@@ -1924,7 +1575,7 @@
       state.config.bg = document.getElementById('colorBg').value;
       saveState();
       applyConfig();
-      showToast('Cores aplicadas!');
+      alert('Cores aplicadas!');
     }
 
     function handleStoreLogoUpload(e) {
@@ -1946,7 +1597,7 @@
       if (logoUrl) state.config.storeLogo = logoUrl;
       saveState();
       applyConfig();
-      showToast('Nome e logo salvos!');
+      alert('Nome e logo salvos!');
     }
 
     function saveAdmUser() {
@@ -1954,7 +1605,7 @@
       if (user) {
         state.config.admUser = user;
         saveState();
-        showToast('Usuário ADM salvo!');
+        alert('Usuário ADM salvo!');
       }
     }
 
@@ -1974,3 +1625,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
