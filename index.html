@@ -113,6 +113,7 @@
       </div>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button class="btn-ghost" onclick="openClientLoginModal()">Cadastro</button>
       <button class="btn-ghost hidden" id="btnBackHome" onclick="goHome()">Cardápio</button>
       <button class="search-pill" id="btnTopSearch" onclick="focusSearch()">🔍 PESQUISAR</button>
     </div>
@@ -134,8 +135,9 @@
     <section id="screenAdm" class="hidden">
       <div class="pills-row">
         <button class="pill active" data-adm-tab="produtos" onclick="switchAdmTab('produtos')">PRODUTOS</button>
-        <button class="pill" data-adm-tab="entregador" onclick="switchAdmTab('entregador')">ENTREGADOR</button>
         <button class="pill" data-adm-tab="cozinha" onclick="switchAdmTab('cozinha')">COZINHA</button>
+        <button class="pill" data-adm-tab="garcom" onclick="switchAdmTab('garcom')">GARÇOM</button>
+        <button class="pill" data-adm-tab="entregador" onclick="switchAdmTab('entregador')">ENTREGADOR</button>
         <button class="pill" data-adm-tab="painel" onclick="switchAdmTab('painel')">PAINEL DE PEDIDOS</button>
         <button class="pill" data-adm-tab="qrcode" onclick="switchAdmTab('qrcode')">QR CODE</button>
       </div>
@@ -161,13 +163,26 @@
         <div class="grid-2" id="admProductsGrid"></div>
       </div>
 
+      <div id="admTabCozinha" class="panel-box hidden">
+        <h3 style="margin-bottom:10px;">Fila da Cozinha (Todos os Pedidos)</h3>
+        <div id="listCozinha"></div>
+      </div>
+
+      <div id="admTabGarcom" class="panel-box hidden">
+        <h3 style="margin-bottom:10px;">Entrega na Mesa (Garçom)</h3>
+        <div id="listGarcom"></div>
+      </div>
+
       <div id="admTabEntregador" class="panel-box hidden">
         <h3 style="margin-bottom:10px;">Mapa & Entregador (Delivery)</h3>
         <div id="deliveryMap"></div>
         <div id="listEntregador"></div>
       </div>
-      <div id="admTabCozinha" class="panel-box hidden"><h3 style="margin-bottom:10px;">Fila da Cozinha</h3><div id="listCozinha"></div></div>
-      <div id="admTabPainel" class="panel-box hidden"><h3 style="margin-bottom:10px;">Painel Geral de Pedidos</h3><div id="listPainel"></div></div>
+
+      <div id="admTabPainel" class="panel-box hidden">
+        <h3 style="margin-bottom:10px;">Painel Geral de Pedidos</h3>
+        <div id="listPainel"></div>
+      </div>
 
       <div id="admTabQrcode" class="panel-box hidden">
         <h2 style="margin-bottom:8px;">📱 Gerador de QR Code (Mesa / Delivery)</h2>
@@ -247,15 +262,15 @@
   <div class="modal-backdrop" id="clientLoginModal">
     <div class="modal">
       <h3>Cadastro para Pedir</h3>
-      <p class="desc">Preencha seus dados para liberar os produtos (1 pedido por QR Code).</p>
+      <p class="desc">Preencha telefone, nome e endereço para liberar os pedidos (1 pedido por QR Code).</p>
       <div class="form-stack" style="margin-top:12px;">
         <input class="input-dark" id="loginPhone" type="tel" placeholder="Número de telefone / WhatsApp" />
         <input class="input-dark" id="loginName" type="text" placeholder="Nome completo" />
         <input class="input-dark" id="loginAddress" type="text" placeholder="Endereço por escrito (rua, número, bairro)" />
       </div>
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal('clientLoginModal')">Depois</button>
-        <button class="btn-add-pill" onclick="submitClientLogin()">Concluir e Ver Produtos</button>
+        <button class="btn-ghost" onclick="closeModal('clientLoginModal')">Ver Produtos</button>
+        <button class="btn-add-pill" onclick="submitClientLogin()">Concluir Cadastro</button>
       </div>
     </div>
   </div>
@@ -324,13 +339,13 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const STORAGE_KEY = 'brasa_neon_app_v8';
-    const LEGACY_KEYS = ['brasa_neon_app_v7', 'brasa_neon_app_v6'];
-    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80';
+    const STORAGE_KEY = 'brasa_neon_app_v9';
+    const LEGACY_KEYS = ['brasa_neon_app_v8', 'brasa_neon_app_v7', 'brasa_neon_app_v6'];
+    const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="#1c1613"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ff5a14" font-family="Arial,sans-serif" font-size="26" font-weight="bold">BRASA NEON</text></svg>');
 
     const defaultProducts = [
       { id: 'p1', name: 'Chama Dupla', category: 'Burgers', desc: 'Dois burgers e duplo cheddar', price: 44.90, featured: true, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80' },
-      { id: 'p2', name: 'Smash Neon', category: 'Burgers', desc: 'Pão brioche, blend 180 g, cheddar', price: 32.90, featured: false, img: FALLBACK_IMG },
+      { id: 'p2', name: 'Smash Neon', category: 'Burgers', desc: 'Pão brioche, blend 180 g, cheddar', price: 32.90, featured: false, img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80' },
       { id: 'p3', name: 'Batata Crocante', category: 'Porções', desc: 'Cheddar derretido e bacon', price: 24.90, featured: false, img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80' },
       { id: 'p4', name: 'Hot Dog', category: 'Hot dogs', desc: 'Salsicha na brasa e batata palha', price: 18.90, featured: false, img: 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=600&q=80' },
       { id: 'p5', name: 'Milk-shake', category: 'Bebidas', desc: 'Chocolate com calda de caramelo', price: 19.90, featured: false, img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80' }
@@ -397,13 +412,18 @@
     function hasAlreadyOrderedOnQr() { return Boolean(safeStorageGet(QR_LOCK_KEY)); }
     function markQrOrdered(orderId) { safeStorageSet(QR_LOCK_KEY, JSON.stringify({ orderId, at: Date.now() })); }
 
+    function openClientLoginModal() {
+      const profile = getClientProfile() || {};
+      document.getElementById('loginPhone').value = profile.phone || '';
+      document.getElementById('loginName').value = profile.name || '';
+      document.getElementById('loginAddress').value = profile.address || '';
+      document.getElementById('clientLoginModal').classList.add('open');
+    }
+
     function ensureClientLoginGate() {
       const profile = getClientProfile();
       if (!profile || !profile.phone || !profile.name || !profile.address) {
-        document.getElementById('loginPhone').value = profile?.phone || '';
-        document.getElementById('loginName').value = profile?.name || '';
-        document.getElementById('loginAddress').value = profile?.address || '';
-        document.getElementById('clientLoginModal').classList.add('open');
+        openClientLoginModal();
       }
     }
 
@@ -419,11 +439,7 @@
 
     function editClientProfile() {
       closeModal('confirmOrderModal');
-      const profile = getClientProfile() || {};
-      document.getElementById('loginPhone').value = profile.phone || '';
-      document.getElementById('loginName').value = profile.name || '';
-      document.getElementById('loginAddress').value = profile.address || '';
-      document.getElementById('clientLoginModal').classList.add('open');
+      openClientLoginModal();
     }
 
     function getTablesList() {
@@ -495,13 +511,13 @@
 
       if (feat && !q && activeCategory === 'Todos') {
         featEl.classList.remove('hidden');
-        featEl.innerHTML = `<img src="${feat.img || FALLBACK_IMG}" alt="${feat.name}" onerror="this.src='${FALLBACK_IMG}'" /><div><div class="tag-gold">MAIS PEDIDO</div><div class="featured-title">${feat.name}</div><p class="desc">${feat.desc}</p><div class="featured-bottom"><span class="price">${formatBRL(feat.price)}</span><button class="btn-add-pill" ${locked ? 'disabled' : ''} onclick="addToCart('${feat.id}')">${locked ? 'Limite atingido' : 'Adicionar'}</button></div></div>`;
+        featEl.innerHTML = `<img src="${feat.img || FALLBACK_IMG}" alt="${feat.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" /><div><div class="tag-gold">MAIS PEDIDO</div><div class="featured-title">${feat.name}</div><p class="desc">${feat.desc}</p><div class="featured-bottom"><span class="price">${formatBRL(feat.price)}</span><button class="btn-add-pill" ${locked ? 'disabled' : ''} onclick="addToCart('${feat.id}')">${locked ? 'Limite atingido' : 'Adicionar'}</button></div></div>`;
       } else {
         featEl.classList.add('hidden');
       }
 
       const list = state.products.filter(p => (activeCategory === 'Todos' || p.category === activeCategory) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
-      document.getElementById('homeProductsGrid').innerHTML = list.map(p => `<article class="card"><img src="${p.img || FALLBACK_IMG}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="card-footer"><span class="price">${formatBRL(p.price)}</span><button class="btn-plus" ${locked ? 'disabled' : ''} onclick="addToCart('${p.id}')">+</button></div></article>`).join('') || '<p class="desc">Nenhum produto encontrado.</p>';
+      document.getElementById('homeProductsGrid').innerHTML = list.map(p => `<article class="card"><img src="${p.img || FALLBACK_IMG}" alt="${p.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" /><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="card-footer"><span class="price">${formatBRL(p.price)}</span><button class="btn-plus" ${locked ? 'disabled' : ''} onclick="addToCart('${p.id}')">+</button></div></article>`).join('') || '<p class="desc">Nenhum produto encontrado.</p>';
     }
 
     function addToCart(id) {
@@ -532,7 +548,7 @@
       const profile = getClientProfile();
       if (!profile || !profile.phone || !profile.name || !profile.address) {
         closeModal('cartModal');
-        return ensureClientLoginGate();
+        return openClientLoginModal();
       }
       const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
       const items = state.cart.map(i => `${i.qty}x ${i.name}`).join(', ');
@@ -674,7 +690,7 @@
     function switchAdmTab(tab) {
       activeAdmTab = tab;
       document.querySelectorAll('[data-adm-tab]').forEach(b => b.classList.toggle('active', b.dataset.admTab === tab));
-      ['produtos', 'entregador', 'cozinha', 'painel', 'qrcode'].forEach(t => document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab));
+      ['produtos', 'cozinha', 'garcom', 'entregador', 'painel', 'qrcode'].forEach(t => document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab));
       renderOrdersLists();
       if (tab === 'qrcode') updateQrPreview();
       if (tab === 'entregador') initOrUpdateDeliveryMap();
@@ -703,18 +719,37 @@
 
     function handleProdImageUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { uploadedProductImage = r.result; document.getElementById('prodImageStatus').textContent = `Imagem carregada: ${f.name}`; }; r.readAsDataURL(f); }
     function saveProductFromForm() { const name = document.getElementById('prodName').value.trim(); const desc = document.getElementById('prodDesc').value.trim() || 'Item especial da casa'; const price = parseFloat(document.getElementById('prodPrice').value); const category = document.getElementById('prodCategory').value; if (!name || Number.isNaN(price)) return alert('Informe nome e valor.'); state.products.push({ id: 'p_' + Date.now(), name, desc, price, category, featured: false, img: uploadedProductImage || FALLBACK_IMG }); uploadedProductImage = ''; saveState(); renderAdmProducts(); renderHomeProducts(); alert('Produto adicionado!'); }
-    function renderAdmProducts() { document.getElementById('admProductsGrid').innerHTML = state.products.map(p => `<article class="card"><img src="${p.img || FALLBACK_IMG}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" /><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="card-footer"><span class="price">${formatBRL(p.price)}</span><button class="btn-edit" onclick="openEditProduct('${p.id}')">EDITAR PRODUTO</button></div></article>`).join(''); }
+    function renderAdmProducts() { document.getElementById('admProductsGrid').innerHTML = state.products.map(p => `<article class="card"><img src="${p.img || FALLBACK_IMG}" alt="${p.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" /><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="card-footer"><span class="price">${formatBRL(p.price)}</span><button class="btn-edit" onclick="openEditProduct('${p.id}')">EDITAR PRODUTO</button></div></article>`).join(''); }
     function openEditProduct(id) { const p = state.products.find(x => x.id === id); if (!p) return; document.getElementById('editProdId').value = p.id; document.getElementById('editProdName').value = p.name; document.getElementById('editProdDesc').value = p.desc; document.getElementById('editProdPrice').value = p.price; document.getElementById('editProdModal').classList.add('open'); }
     function saveEditedProduct() { const p = state.products.find(x => x.id === document.getElementById('editProdId').value); if (!p) return; p.name = document.getElementById('editProdName').value.trim() || p.name; p.desc = document.getElementById('editProdDesc').value.trim() || p.desc; const val = parseFloat(document.getElementById('editProdPrice').value); if (!Number.isNaN(val)) p.price = val; saveState(); closeModal('editProdModal'); renderAdmProducts(); renderHomeProducts(); }
 
     function renderOrdersLists() {
-      const renderCard = (o, next) => {
+      const renderCard = (o, nextLabel, nextStatus) => {
         const mapsBtn = o.gps ? `<a class="btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}">Abrir Maps</a>` : '';
-        return `<div class="order-item"><div style="display:flex;justify-content:space-between;"><strong>${o.id} • ${o.mode} • ${o.mesa} (${o.time})</strong><span class="price" style="font-size:1rem;">${formatBRL(o.total)}</span></div><div class="desc"><strong>Cliente:</strong> ${o.client} | <strong>Tel:</strong> ${o.phone}</div><div class="desc"><strong>Endereço:</strong> ${o.address} | <strong>Pgto:</strong> ${o.payment} ${o.change ? '(Troco p/ ' + o.change + ')' : ''}</div><div class="desc"><strong>Itens:</strong> ${o.items}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span class="desc">Status: <strong>${o.status}</strong></span><div style="display:flex;gap:6px;flex-wrap:wrap;">${mapsBtn}${next ? `<button class="btn-edit" onclick="advanceOrder('${o.id}','${next}')">Finalizar / Mover p/ ${next}</button>` : ''}</div></div></div>`;
+        return `<div class="order-item"><div style="display:flex;justify-content:space-between;"><strong>${o.id} • ${o.mode} • ${o.mesa} (${o.time})</strong><span class="price" style="font-size:1rem;">${formatBRL(o.total)}</span></div><div class="desc"><strong>Cliente:</strong> ${o.client} | <strong>Tel:</strong> ${o.phone}</div><div class="desc"><strong>Endereço:</strong> ${o.address} | <strong>Pgto:</strong> ${o.payment} ${o.change ? '(Troco p/ ' + o.change + ')' : ''}</div><div class="desc"><strong>Itens:</strong> ${o.items}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span class="desc">Status: <strong>${o.status}</strong></span><div style="display:flex;gap:6px;flex-wrap:wrap;">${mapsBtn}${nextStatus ? `<button class="btn-edit" onclick="advanceOrder('${o.id}','${nextStatus}')">${nextLabel}</button>` : ''}</div></div></div>`;
       };
-      document.getElementById('listCozinha').innerHTML = state.orders.filter(o => o.status === 'Cozinha').map(o => renderCard(o, 'Entregador')).join('') || '<p class="desc">Sem pedidos na cozinha.</p>';
-      document.getElementById('listEntregador').innerHTML = state.orders.filter(o => o.status === 'Entregador').map(o => renderCard(o, 'Entregue')).join('') || '<p class="desc">Sem pedidos para entrega.</p>';
-      document.getElementById('listPainel').innerHTML = state.orders.map(o => renderCard(o, null)).join('') || '<p class="desc">Nenhum pedido registrado.</p>';
+
+      document.getElementById('listCozinha').innerHTML = state.orders
+        .filter(o => o.status === 'Cozinha')
+        .map(o => o.mode === 'Delivery'
+          ? renderCard(o, 'Pronto → Entregador', 'Entregador')
+          : renderCard(o, 'Pronto → Garçom', 'Garçom'))
+        .join('') || '<p class="desc">Sem pedidos na cozinha.</p>';
+
+      document.getElementById('listGarcom').innerHTML = state.orders
+        .filter(o => o.status === 'Garçom')
+        .map(o => renderCard(o, 'Entregue na Mesa', 'Entregue'))
+        .join('') || '<p class="desc">Sem pedidos aguardando garçom.</p>';
+
+      document.getElementById('listEntregador').innerHTML = state.orders
+        .filter(o => o.status === 'Entregador')
+        .map(o => renderCard(o, 'GPS & Finalizar Entrega', 'Entregue'))
+        .join('') || '<p class="desc">Sem pedidos para entrega.</p>';
+
+      document.getElementById('listPainel').innerHTML = state.orders
+        .map(o => renderCard(o, null, null))
+        .join('') || '<p class="desc">Nenhum pedido registrado.</p>';
+
       if (activeAdmTab === 'entregador') initOrUpdateDeliveryMap();
     }
 
