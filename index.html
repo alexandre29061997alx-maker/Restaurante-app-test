@@ -3,737 +3,1974 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cardápio Digital & Impressão WhatsApp</title>
+  <title>Brasa Neon — Cardápio, QR Code, ADM & Impressão Automática</title>
   <style>
     :root {
-      --primary: #1a56db;
-      --primary-hover: #1e40af;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --green: #16a34a;
-      --danger: #dc2626;
-      --radius: 14px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --accent: #ff5a14;
+      --accent-soft: rgba(255, 90, 20, 0.16);
+      --bg: #050505;
+      --surface: #120d0a;
+      --surface-2: #1c1613;
+      --text: #ffffff;
+      --muted: #b5aba4;
+      --gold: #f5b700;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(255, 90, 20, 0.24);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
-    body.dark {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; }
-
-    /* HEADER */
-    header {
-      position: sticky; top: 0; z-index: 40;
-      background: var(--card); border-bottom: 1px solid var(--border);
-      padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; color: var(--primary); cursor: pointer; }
-    .brand-icon {
-      width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff;
-      display: grid; place-items: center; font-size: 1.1rem;
-    }
-    .header-meta { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--muted); flex-wrap: wrap; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .btn-icon {
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn-icon.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-cart {
-      background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 10px;
-      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
-    }
-    .btn-cart:hover { background: var(--primary-hover); }
-    .badge {
-      background: #fff; color: var(--primary); border-radius: 999px;
-      padding: 2px 7px; font-size: 0.78rem; font-weight: 800;
+    body {
+      background: radial-gradient(circle at top, #170d08 0%, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 105px;
     }
 
-    /* CONTAINER */
-    .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5, 5, 5, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-    /* BANNER */
-    .hero {
-      border-radius: 18px; overflow: hidden; margin-bottom: 20px;
-      background: linear-gradient(110deg, #1a56db 0%, #2563eb 52%, #22c55e 52%, #16a34a 100%);
-      color: #fff; padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .adm-badge {
+      background: var(--accent);
+      color: #090909;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .super-tag {
+      background: var(--gold);
+      color: #090909;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .search-pill {
+      background: var(--accent);
+      color: #090909;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-weight: 900;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      background: #261d18;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .home-search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      align-items: center;
       box-shadow: var(--shadow);
     }
-    .hero h1 { font-size: 1.9rem; margin-bottom: 6px; }
-    .hero p { opacity: 0.92; font-size: 0.98rem; }
-    .mesa-pill {
-      display: inline-block; margin-top: 10px; background: rgba(255,255,255,0.2);
-      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
-    }
-    .hero-emoji { font-size: 4.5rem; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2)); }
 
-    /* SEARCH & CATEGORIES */
-    .search-bar {
-      display: flex; gap: 10px; margin-bottom: 16px;
+    .home-search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
     }
-    .search-bar input {
-      flex: 1; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 0.98rem; outline: none;
-    }
-    .search-bar input:focus { border-color: var(--primary); }
 
-    .categories {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px;
+    .pills-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
     }
-    .cat-pill {
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; white-space: nowrap; font-size: 0.9rem;
-    }
-    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* PRODUCT GRID */
-    .section-title { font-size: 1.35rem; font-weight: 800; margin: 18px 0 12px; }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
+    .pills-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s ease;
     }
+
+    .pill.active {
+      background: var(--accent);
+      color: #090909;
+      border-color: var(--accent);
+    }
+
+    /* DESTAQUE PROFISSIONAL */
+    .featured-card {
+      background: linear-gradient(135deg, #1a100b 0%, #100b08 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .featured-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #1c1613;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .featured-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .featured-card:hover .featured-img-wrap img {
+      transform: scale(1.05);
+    }
+
+    .tag-gold {
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .featured-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 4px 0 6px;
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .featured-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .price {
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 1.22rem;
+    }
+
+    .btn-add-pill {
+      background: var(--accent);
+      color: #090909;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-add-pill:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .section-heading {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .featured-card { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+
+    /* CARDS DE PRODUTO COM FOTO PROFISSIONAL */
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      overflow: hidden; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; box-shadow: var(--shadow);
-      display: flex; flex-direction: column;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .card:hover { transform: translateY(-2px); }
-    .card-img {
-      height: 150px; background: #e2e8f0; display: grid; place-items: center; font-size: 4rem;
+
+    .card:hover {
+      border-color: var(--border);
+      transform: translateY(-2px);
     }
-    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .card-title { font-weight: 700; font-size: 1.05rem; }
-    .card-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.35; flex: 1; }
-    .card-price { color: var(--primary); font-weight: 800; font-size: 1rem; margin-top: 4px; }
 
-    /* LAYOUT TWO COLUMNS (CART / CHECKOUT / PRINT) */
-    .two-col { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; }
-    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
-
-    .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      background: var(--surface-2);
+      position: relative;
     }
-    .panel h2, .panel h3 { margin-bottom: 14px; }
 
-    /* FORMS */
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
-    .field input, .field select, .field textarea {
-      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 0.95rem;
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
     }
-    .radio-card {
-      border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
-      display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer;
+
+    .card:hover .card-img-wrap img {
+      transform: scale(1.06);
     }
-    .radio-card input { width: auto; }
 
-    /* BUTTONS */
-    .btn {
-      width: 100%; padding: 13px 16px; border-radius: 10px; border: none; font-weight: 700;
-      font-size: 0.98rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    .card-cat-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(5, 5, 5, 0.78);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-whatsapp { background: var(--green); color: #fff; }
-    .btn-whatsapp:hover { filter: brightness(0.95); }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-danger { background: transparent; border: none; color: var(--danger); cursor: pointer; font-size: 1.1rem; }
 
-    /* CART ITEMS */
-    .cart-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
+    .card h3 {
+      font-size: 1.03rem;
+      font-weight: 800;
+      margin-bottom: 4px;
     }
-    .qty-box { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
-    .qty-box button { border: none; background: none; color: var(--text); font-size: 1.1rem; font-weight: 700; cursor: pointer; padding: 0 4px; }
 
-    .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; }
-    .summary-total { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-weight: 800; font-size: 1.15rem; color: var(--primary); }
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
-    /* MODAL */
+    .btn-plus {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #090909;
+      font-size: 1.45rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-edit {
+      background: var(--accent);
+      color: #090909;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .input-orange {
+      width: 100%;
+      background: var(--accent);
+      color: #090909;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input-orange::placeholder { color: rgba(9, 9, 9, 0.72); }
+
+    .input-dark, .select-dark {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .row-end {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .order-item {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .qr-preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .qr-preview-box img {
+      width: 220px;
+      height: 220px;
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+    }
+
+    .qr-batch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .qr-mini-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qr-mini-card img {
+      width: 120px;
+      height: 120px;
+      background: #fff;
+      padding: 6px;
+      border-radius: 8px;
+    }
+
+    .cart-bar-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      padding: 0 16px;
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    .cart-bar {
+      max-width: 988px;
+      margin: 0 auto;
+      background: var(--accent);
+      color: #090909;
+      border: none;
+      border-radius: 999px;
+      padding: 15px 20px;
+      width: 100%;
+      font-size: 1.12rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255, 90, 20, 0.35);
+      pointer-events: auto;
+    }
+
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 60;
-      display: none; place-items: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
     }
-    .modal-backdrop.open { display: grid; }
+
+    .modal-backdrop.open { display: flex; }
+
     .modal {
-      background: var(--card); border-radius: 18px; max-width: 500px; width: 100%;
-      overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3); max-height: 92vh; display: flex; flex-direction: column;
-    }
-    .modal-img { height: 180px; background: #e2e8f0; display: grid; place-items: center; font-size: 5rem; position: relative; }
-    .modal-close {
-      position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%;
-      border: none; background: rgba(255,255,255,0.9); cursor: pointer; font-weight: 800;
-    }
-    .modal-body { padding: 18px; overflow-y: auto; }
-    .modal-footer { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
-
-    /* THERMAL RECEIPT PREVIEW */
-    .receipt {
-      background: #fffbeb; color: #111827; font-family: "Courier New", Courier, monospace;
-      font-size: 13px; padding: 16px; border: 1px dashed #9ca3af; border-radius: 6px;
-      white-space: pre-wrap; line-height: 1.45; max-width: 320px; margin: 0 auto 14px;
+      width: 100%;
+      max-width: 470px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
-    .order-card {
-      border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    .modal h3 { margin-bottom: 8px; font-size: 1.2rem; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      right: 16px;
+      background: #1c1613;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      z-index: 99;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: 0.25s ease;
     }
 
-    .view { display: none; }
-    .view.active { display: block; }
-
-    .success-box { text-align: center; padding: 40px 20px; max-width: 520px; margin: 0 auto; }
-    .success-check {
-      width: 68px; height: 68px; border-radius: 50%; background: var(--primary); color: #fff;
-      display: grid; place-items: center; font-size: 2rem; margin: 0 auto 16px;
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
-    /* PRINT ONLY RECEIPT */
+    /* Cupom térmico invisível na tela, visível só na impressão */
+    #thermalPrintArea {
+      display: none;
+    }
+
     @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area {
-        position: fixed; left: 0; top: 0; width: 58mm; max-width: 100%;
-        border: none; background: #fff; color: #000; padding: 4mm; margin: 0;
+      body * {
+        visibility: hidden !important;
+      }
+      #thermalPrintArea, #thermalPrintArea * {
+        visibility: visible !important;
+      }
+      #thermalPrintArea {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        width: 80mm;
+        background: #fff !important;
+        color: #000 !important;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        padding: 8px;
+        line-height: 1.35;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header>
-    <div class="brand" onclick="showView('menu')">
-      <div class="brand-icon">🍽️</div>
-      <span>SoftenFood</span>
+  <div class="toast" id="toastBox"></div>
+  <div id="thermalPrintArea"></div>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-logo" id="headerLogo">🔥</div>
+      <div class="brand-name">
+        <span id="headerStoreName">Brasa Neon</span>
+        <button class="adm-badge hidden" id="headerAdmBadge" title="3 cliques rápidos ou segure para SUPER ADM">ADM</button>
+        <span class="super-tag hidden" id="headerSuperBadge">SUPER ADM</span>
+      </div>
     </div>
-    <div class="header-meta">
-      <span>⏱️ Retirada 20-30 min • Entrega 40-50 min</span>
-    </div>
-    <div class="header-actions">
-      <button class="btn-icon active" id="nav-menu" onclick="showView('menu')">Cardápio</button>
-      <button class="btn-icon" id="nav-print" onclick="showView('print')">🖨️ Impressão (WhatsApp)</button>
-      <button class="btn-icon" onclick="toggleDark()" title="Alternar tema">🌙</button>
-      <button class="btn-cart" onclick="showView('cart')">
-        🛒 Carrinho <span class="badge" id="cart-count">0</span>
-      </button>
+
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button class="btn-ghost" id="btnTabQrCode" onclick="goQrCode()">QR CODE</button>
+      <button class="btn-ghost" id="btnOpenAdm" onclick="openAuthModal('adm')">ADM</button>
+      <button class="btn-ghost hidden" id="btnBackHome" onclick="goHome()">Cardápio</button>
+      <button class="search-pill" id="btnTopSearch" onclick="focusSearch()">🔍 PESQUISAR</button>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- VIEW: CARDÁPIO -->
-    <section id="view-menu" class="view active">
-      <div class="hero">
-        <div>
-          <h1>Faça seu pedido pelo celular</h1>
-          <p>Escolha seus itens, personalize e envie direto para a cozinha / WhatsApp.</p>
-          <span class="mesa-pill" id="mesa-badge">🪑 Mesa 1 • Pedido vinculado à mesa</span>
-        </div>
-        <div class="hero-emoji">🍔</div>
+    <!-- TELA 1: INICIAL -->
+    <section id="screenHome">
+      <div class="home-search-box">
+        <span>🔎</span>
+        <input
+          id="homeSearchInput"
+          type="text"
+          placeholder="Pesquisar produto... (ou digite ADM)"
+          oninput="handleHomeSearchInput(this.value)"
+          onkeydown="handleHomeSearchKey(event)"
+        />
+        <button class="btn-ghost" onclick="clearHomeSearch()">Limpar</button>
       </div>
 
-      <div class="search-bar">
-        <input type="text" id="search-input" placeholder="Buscar produtos..." oninput="renderProducts()" />
-      </div>
+      <div class="pills-row" id="categoryPills"></div>
 
-      <div class="categories" id="categories"></div>
-      <div id="products-container"></div>
+      <div class="featured-card" id="featuredCard"></div>
+
+      <h2 class="section-heading">Todos os produtos</h2>
+      <div class="grid-2" id="homeProductsGrid"></div>
     </section>
 
-    <!-- VIEW: CARRINHO -->
-    <section id="view-cart" class="view">
-      <h1 class="section-title">Seu Carrinho</h1>
-      <div class="two-col">
-        <div class="panel">
-          <div id="cart-items-list"></div>
-          <button class="btn btn-outline" style="margin-top:14px;" onclick="showView('menu')">+ Adicionar mais produtos</button>
+    <!-- ABA QR CODE -->
+    <section id="screenQrCode" class="hidden">
+      <div class="panel-box">
+        <h2 style="margin-bottom:8px;">📱 Gerador de QR Code (Mesa / Delivery)</h2>
+        <p class="desc" style="margin-bottom:14px;">
+          Mesas cadastradas no SUPER ADM: <strong id="qrTablesCountLabel">10</strong> mesas.
+        </p>
+
+        <div class="form-stack">
+          <select class="select-dark" id="qrMode" onchange="updateQrPreview()">
+            <option value="QR Code">Atendimento por QR Code (Mesa)</option>
+            <option value="Delivery">Atendimento por Delivery</option>
+          </select>
+
+          <select class="select-dark" id="qrMesa" onchange="updateQrPreview()"></select>
+
+          <input class="input-dark" id="qrCustomUrl" type="text" placeholder="URL base opcional (ex: https://seusite.com/index.html)" oninput="updateQrPreview()" />
         </div>
-        <div class="panel">
-          <h3>Resumo</h3>
-          <div id="cart-summary"></div>
-          <button class="btn btn-primary" style="margin-top:12px;" onclick="goToCheckout()">Finalizar Pedido</button>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-add-pill" onclick="printAllQrPdf()">🖨️ Gerar Todos os QR Codes em PDF</button>
+          <button class="btn-ghost" onclick="applyQrToCurrentSession()">Usar Este Atendimento Agora</button>
+          <button class="btn-ghost" onclick="copyQrLink()">Copiar Link</button>
+          <button class="btn-ghost" onclick="goPedidosResumo()">Ver Pedidos</button>
         </div>
+
+        <div class="qr-preview-box">
+          <img id="qrImage" alt="QR Code gerado" />
+          <strong id="qrLabel">QR Code — Mesa 01</strong>
+          <small class="desc" id="qrLinkText" style="word-break:break-all;"></small>
+        </div>
+
+        <div class="qr-batch-grid" id="qrBatchGrid"></div>
       </div>
     </section>
 
-    <!-- VIEW: CHECKOUT -->
-    <section id="view-checkout" class="view">
-      <h1 class="section-title">Finalizar Pedido</h1>
-      <div class="two-col">
-        <div>
-          <div class="panel">
-            <h3>Seus dados</h3>
-            <div class="field">
-              <label>Nome *</label>
-              <input type="text" id="cust-name" placeholder="Seu nome" />
-            </div>
-            <div class="field">
-              <label>Telefone / WhatsApp</label>
-              <input type="text" id="cust-phone" placeholder="(98) 99999-9999" />
-            </div>
-          </div>
+    <!-- TELA 2: ADM -->
+    <section id="screenAdm" class="hidden">
+      <div class="pills-row">
+        <button class="pill active" data-adm-tab="produtos" onclick="switchAdmTab('produtos')">PRODUTOS</button>
+        <button class="pill" data-adm-tab="impressora" onclick="switchAdmTab('impressora')">🖨️ IMPRESSORA</button>
+        <button class="pill" data-adm-tab="senha" onclick="switchAdmTab('senha')">🔒 SENHA ADM</button>
+        <button class="pill" data-adm-tab="entregador" onclick="switchAdmTab('entregador')">ENTREGADOR</button>
+        <button class="pill" data-adm-tab="cozinha" onclick="switchAdmTab('cozinha')">COZINHA</button>
+        <button class="pill" data-adm-tab="painel" onclick="switchAdmTab('painel')">PAINEL DE PEDIDOS</button>
+      </div>
 
-          <div class="panel">
-            <h3>Tipo de pedido</h3>
-            <div class="field">
-              <select id="order-type">
-                <option value="Mesa 1">Mesa 1 — Pedido para mesa</option>
-                <option value="Mesa 2">Mesa 2 — Pedido para mesa</option>
-                <option value="Mesa 3">Mesa 3 — Pedido para mesa</option>
-                <option value="Mesa 4">Mesa 4 — Pedido para mesa</option>
-                <option value="Retirada no balcão">Retirada no balcão</option>
-                <option value="Entrega">Entrega</option>
+      <!-- PRODUTOS -->
+      <div id="admTabProdutos">
+        <div class="panel-box">
+          <h3 style="margin-bottom:10px;">Cadastrar Novo Produto</h3>
+          <div class="form-stack">
+            <input class="input-orange" id="prodName" type="text" placeholder="NOME DO PRODUTO" />
+            <input class="input-orange" id="prodDesc" type="text" placeholder="DESCRIÇÃO / ACOMPANHAMENTO" />
+            <div class="form-grid-2">
+              <input class="input-orange" id="prodPrice" type="number" step="0.01" placeholder="VALOR (EX: 32.90)" />
+              <select class="select-dark" id="prodCategory">
+                <option value="Porções">Porções</option>
+                <option value="Burgers">Burgers</option>
+                <option value="Hot dogs">Hot dogs</option>
+                <option value="Bebidas">Bebidas</option>
               </select>
             </div>
+            <input class="input-dark" id="prodImageUrl" type="text" placeholder="URL da foto (opcional — ou faça upload abaixo)" />
+            <label class="input-orange" style="text-align:center; cursor:pointer;">
+              UPLOAD IMAGEM DO PRODUTO
+              <input type="file" id="prodImageFile" accept="image/*" style="display:none;" onchange="handleProdImageUpload(event)" />
+            </label>
+            <small class="desc" id="prodImageStatus">Nenhuma imagem selecionada.</small>
           </div>
 
-          <div class="panel">
-            <h3>Pagamento</h3>
-            <label class="radio-card"><input type="radio" name="payment" value="Cartão de Crédito" onchange="toggleChange()" /> Cartão de Crédito</label>
-            <label class="radio-card"><input type="radio" name="payment" value="Cartão de Débito" onchange="toggleChange()" /> Cartão de Débito</label>
-            <label class="radio-card"><input type="radio" name="payment" value="Dinheiro" checked onchange="toggleChange()" /> Dinheiro</label>
-            <div class="field" id="change-field" style="margin-left:24px;">
-              <label>Troco para</label>
-              <input type="text" id="cust-change" placeholder="Ex: 50,00" />
-            </div>
-            <label class="radio-card"><input type="radio" name="payment" value="PIX" onchange="toggleChange()" /> PIX</label>
-          </div>
-
-          <div class="panel">
-            <h3>Observações</h3>
-            <div class="field" style="margin-bottom:0;">
-              <textarea id="cust-obs" rows="2" placeholder="Ex: sem cebola, entregar rápido..."></textarea>
-            </div>
+          <div class="row-end" style="margin-bottom:0;">
+            <button class="btn-add-pill" onclick="saveProductFromForm()">ADICIONAR PRODUTO</button>
           </div>
         </div>
 
-        <div class="panel">
-          <h3>Resumo do Pedido</h3>
-          <div id="checkout-summary"></div>
-          <button class="btn btn-primary" style="margin-top:14px;" id="btn-confirm" onclick="confirmOrder()">Confirmar Pedido</button>
-          <button class="btn btn-outline" style="margin-top:8px;" onclick="showView('cart')">Voltar ao carrinho</button>
+        <div class="grid-2" id="admProductsGrid"></div>
+      </div>
+
+      <!-- IMPRESSORA AUTOMÁTICA (REDE IP / PORTA 9100) -->
+      <div id="admTabImpressora" class="panel-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <h3>Configuração de Impressora de Rede (Automática)</h3>
+          <span class="status-pill" id="printerStatusBadge">Pronta • Auto-Print Ativo</span>
         </div>
+        <p class="desc" style="margin-bottom:14px;">
+          Configure o IP, Gateway, Porta RAW (9100) e DHCP da impressora térmica. Ao finalizar um pedido, o sistema tenta enviar automaticamente para o Bridge local (sem abrir a janela de confirmação) ou executa o cupom térmico diretamente.
+        </p>
+
+        <div class="form-grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">IP da Impressora</label>
+            <input class="input-dark" id="printerIp" type="text" placeholder="10.0.0.2" />
+          </div>
+          <div>
+            <label class="field-label">Gateway</label>
+            <input class="input-dark" id="printerGateway" type="text" placeholder="10.0.0.1" />
+          </div>
+          <div>
+            <label class="field-label">Porta (RAW / ESC-POS)</label>
+            <input class="input-dark" id="printerPort" type="number" placeholder="9100" />
+          </div>
+          <div>
+            <label class="field-label">DHCP</label>
+            <select class="select-dark" id="printerDhcp">
+              <option value="Enable">Enable</option>
+              <option value="Disable">Disable</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-stack">
+          <div>
+            <label class="field-label">Impressão Automática ao Finalizar Pedido</label>
+            <select class="select-dark" id="printerAutoPrint">
+              <option value="true">Ativada (enviar automaticamente)</option>
+              <option value="false">Desativada (imprimir manualmente)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Endereço do Bridge Local (opcional p/ porta 9100 sem janela)</label>
+            <input class="input-dark" id="printerBridgeUrl" type="text" placeholder="http://127.0.0.1:9101/print" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn-add-pill" onclick="savePrinterConfig()">💾 Salvar Config. da Impressora</button>
+          <button class="btn-ghost" onclick="testPrintOrder()">🖨️ Testar Impressão Agora</button>
+        </div>
+      </div>
+
+      <!-- ALTERAR SENHA ADM (APÓS ENTRAR NO ADM) -->
+      <div id="admTabSenha" class="panel-box hidden">
+        <h3 style="margin-bottom:8px;">Alterar Senha do ADM</h3>
+        <p class="desc" style="margin-bottom:14px;">
+          Senha padrão inicial: <strong>1234</strong>. Você pode alterá-la aqui a qualquer momento enquanto estiver logado no ADM.
+        </p>
+        <div class="form-stack">
+          <div>
+            <label class="field-label">Senha Atual</label>
+            <input class="input-dark" id="admCurrentPassInput" type="password" placeholder="Digite a senha atual (padrão: 1234)" />
+          </div>
+          <div>
+            <label class="field-label">Nova Senha ADM</label>
+            <input class="input-dark" id="admNewPassInput" type="password" placeholder="Digite a nova senha" />
+          </div>
+          <div>
+            <label class="field-label">Confirmar Nova Senha</label>
+            <input class="input-dark" id="admConfirmPassInput" type="password" placeholder="Repita a nova senha" />
+          </div>
+        </div>
+        <button class="btn-add-pill" onclick="changeAdmPasswordInside()">🔒 Atualizar Senha ADM</button>
+      </div>
+
+      <div id="admTabEntregador" class="panel-box hidden">
+        <h3 style="margin-bottom:10px;">Rotas & Entregador</h3>
+        <div id="listEntregador"></div>
+      </div>
+
+      <div id="admTabCozinha" class="panel-box hidden">
+        <h3 style="margin-bottom:10px;">Fila da Cozinha</h3>
+        <div id="listCozinha"></div>
+      </div>
+
+      <div id="admTabPainel" class="panel-box hidden">
+        <h3 style="margin-bottom:10px;">Painel Geral de Pedidos</h3>
+        <div id="listPainel"></div>
       </div>
     </section>
 
-    <!-- VIEW: CONFIRMAÇÃO -->
-    <section id="view-success" class="view">
-      <div class="panel success-box">
-        <div class="success-check">✓</div>
-        <h2 id="success-title">Pedido #101</h2>
-        <p style="color:var(--muted); margin: 8px 0 20px;">Seu pedido foi recebido! Clique abaixo para enviar ao WhatsApp / Fila de Impressão.</p>
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <button class="btn btn-whatsapp" onclick="sendCurrentOrderToWhatsApp()">📲 Enviar Pedido para WhatsApp (Impressão)</button>
-          <button class="btn btn-primary" onclick="showView('print')">🖨️ Ver na Aba Impressão</button>
-          <button class="btn btn-outline" onclick="showView('menu')">Voltar ao cardápio</button>
+    <!-- TELA 3: SUPER ADM -->
+    <section id="screenSuperAdm" class="hidden">
+      <div class="pills-row">
+        <button class="pill active" data-super-tab="qrcodes" onclick="switchSuperTab('qrcodes')">QR CODES / MESAS</button>
+        <button class="pill" data-super-tab="loguins" onclick="switchSuperTab('loguins')">LOGUINS</button>
+        <button class="pill" data-super-tab="cores" onclick="switchSuperTab('cores')">CORES</button>
+        <button class="pill" data-super-tab="loja" onclick="switchSuperTab('loja')">NOME DA LOJA / LOGO</button>
+        <button class="pill" data-super-tab="loginAdm" onclick="switchSuperTab('loginAdm')">LOGUIN ADM</button>
+      </div>
+
+      <div id="superTabQrcodes" class="panel-box">
+        <h3>Quantidade de Mesas e PDF de QR Codes</h3>
+        <p class="desc" style="margin-bottom:12px;">Defina quantas mesas o estabelecimento possui para gerar todos os QR Codes em PDF para impressão.</p>
+        <div class="form-stack">
+          <label class="field-label">Quantidade de Mesas</label>
+          <input class="input-dark" id="superTableCount" type="number" min="1" max="200" value="10" />
+          <label class="field-label">Prefixo da Mesa</label>
+          <input class="input-dark" id="superTablePrefix" type="text" value="Mesa" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-add-pill" onclick="saveTableConfig()">Salvar Quantidade de Mesas</button>
+            <button class="btn-ghost" onclick="printAllQrPdf()">🖨️ Gerar PDF de Todas as Mesas</button>
+          </div>
         </div>
       </div>
-    </section>
 
-    <!-- VIEW: ABA IMPRESSÃO (WHATSAPP) -->
-    <section id="view-print" class="view">
-      <h1 class="section-title">🖨️ Aba de Impressão via WhatsApp</h1>
-      <div class="two-col">
-        <div>
-          <div class="panel">
-            <h3>Configuração do WhatsApp de Impressão</h3>
-            <div class="field">
-              <label>Número do WhatsApp da Loja/Cozinha (com DDD, só números)</label>
-              <input type="text" id="wa-number" value="5598999999999" onchange="saveWaNumber()" placeholder="5598999999999" />
-            </div>
-            <p style="font-size:0.85rem; color:var(--muted);">
-              Todo pedido enviado começa com <strong>PEDIDO</strong> para funcionar facilmente com apps de impressão automática no Android (como <em>AutoPrint</em> ou <em>RawBT</em>).
-            </p>
-          </div>
-
-          <div class="panel">
-            <h3>Histórico / Fila de Pedidos</h3>
-            <div id="orders-history"></div>
-          </div>
+      <div id="superTabLoguins" class="panel-box hidden">
+        <h3>Alterar Senhas de Acesso</h3>
+        <p class="desc" style="margin-bottom:12px;">Atualize a senha do ADM (padrão: 1234) ou do SUPER ADM (padrão: 60557720354).</p>
+        <div class="form-stack">
+          <input class="input-dark" id="newAdmPass" type="text" placeholder="Nova senha ADM" />
+          <input class="input-dark" id="newSuperPass" type="text" placeholder="Nova senha SUPER ADM" />
+          <button class="btn-add-pill" onclick="updatePasswords()">Salvar Novas Senhas</button>
         </div>
+      </div>
 
-        <div class="panel">
-          <h3>Prévia do Cupom Térmico</h3>
-          <div class="receipt" id="print-area">Nenhum pedido selecionado.</div>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            <button class="btn btn-whatsapp" onclick="sendSelectedToWhatsApp()">📲 Enviar / Imprimir no WhatsApp</button>
-            <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Direto (Térmica / Navegador)</button>
-            <button class="btn btn-outline" onclick="copyReceipt()">📋 Copiar Texto do Pedido</button>
-          </div>
+      <div id="superTabCores" class="panel-box hidden">
+        <h3>Cores do Aplicativo</h3>
+        <div class="form-stack">
+          <label class="field-label">Cor Principal / Botões</label>
+          <input class="input-dark" type="color" id="colorAccent" value="#ff5a14" />
+          <label class="field-label">Cor de Fundo</label>
+          <input class="input-dark" type="color" id="colorBg" value="#050505" />
+          <button class="btn-add-pill" onclick="updateColors()">Aplicar Cores</button>
+        </div>
+      </div>
+
+      <div id="superTabLoja" class="panel-box hidden">
+        <h3>Nome da Loja e Logo</h3>
+        <div class="form-stack">
+          <input class="input-dark" id="storeNameInput" type="text" placeholder="Nome da loja" />
+          <input class="input-dark" id="storeLogoUrl" type="text" placeholder="URL da logo (opcional)" />
+          <label class="btn-ghost" style="text-align:center; cursor:pointer;">
+            Upload Logo do Dispositivo
+            <input type="file" accept="image/*" style="display:none;" onchange="handleStoreLogoUpload(event)" />
+          </label>
+          <button class="btn-add-pill" onclick="updateStoreBranding()">Salvar Loja / Logo</button>
+        </div>
+      </div>
+
+      <div id="superTabLoginAdm" class="panel-box hidden">
+        <h3>Controle de Loguin ADM</h3>
+        <div class="form-stack">
+          <input class="input-dark" id="admUserInput" type="text" placeholder="Usuário ADM (ex: gerente)" />
+          <button class="btn-ghost" onclick="saveAdmUser()">Salvar Usuário ADM</button>
+          <button class="btn-add-pill" onclick="enterAdmDirect()">Entrar Direto na Tela ADM</button>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- MODAL DE PRODUTO -->
-  <div class="modal-backdrop" id="product-modal">
+  <div class="cart-bar-wrap">
+    <button class="cart-bar" onclick="openCartModal()">
+      <span>🛒</span>
+      <span id="cartBarText">Ver carrinho: R$ 0,00</span>
+    </button>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div class="modal-backdrop" id="authModal">
     <div class="modal">
-      <div class="modal-img" id="modal-emoji">
-        <button class="modal-close" onclick="closeModal()">✕</button>
-        <span id="modal-icon">🍕</span>
+      <h3 id="authTitle">Login ADM</h3>
+      <p class="desc" id="authSubtitle">Digite a senha para entrar (padrão: 1234).</p>
+      <div class="form-stack" style="margin-top:12px;">
+        <input class="input-dark" type="password" id="authPasswordInput" placeholder="Senha" onkeydown="if(event.key==='Enter') confirmAuth()" />
       </div>
-      <div class="modal-body">
-        <h2 id="modal-title" style="margin-bottom:6px;"></h2>
-        <p id="modal-desc" style="color:var(--muted); font-size:0.92rem; margin-bottom:14px;"></p>
-        <div id="modal-extras"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal('authModal')">Cancelar</button>
+        <button class="btn-add-pill" onclick="confirmAuth()">Entrar</button>
       </div>
-      <div class="modal-footer">
-        <div class="qty-box">
-          <button onclick="changeModalQty(-1)">-</button>
-          <span id="modal-qty">1</span>
-          <button onclick="changeModalQty(1)">+</button>
-        </div>
-        <button class="btn btn-primary" id="modal-add-btn" onclick="addModalToCart()">Adicionar</button>
+    </div>
+  </div>
+
+  <!-- MODAL CARRINHO -->
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal">
+      <h3>Finalizar Pedido</h3>
+      <div id="cartItemsList" style="margin:10px 0;"></div>
+      <div class="form-stack">
+        <select class="select-dark" id="orderMode" onchange="toggleAddressField()">
+          <option value="QR Code">Atendimento por QR Code (Mesa)</option>
+          <option value="Delivery">Atendimento por Delivery</option>
+        </select>
+        <select class="select-dark" id="orderMesa"></select>
+        <input class="input-dark" id="clientName" placeholder="Nome do cliente" />
+        <input class="input-dark" id="clientPhone" placeholder="Telefone / WhatsApp" />
+        <input class="input-dark" id="clientAddress" placeholder="Endereço de entrega (se Delivery)" />
+        <select class="select-dark" id="paymentMethod">
+          <option value="PIX">PIX</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Débito">Débito</option>
+          <option value="Crédito">Crédito</option>
+        </select>
+        <input class="input-dark" id="paymentChange" placeholder="Troco para quanto? (opcional)" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal('cartModal')">Fechar</button>
+        <button class="btn-add-pill" onclick="checkoutOrder()">Enviar Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR PRODUTO -->
+  <div class="modal-backdrop" id="editProdModal">
+    <div class="modal">
+      <h3>Editar Produto</h3>
+      <input type="hidden" id="editProdId" />
+      <div class="form-stack">
+        <input class="input-dark" id="editProdName" placeholder="Nome" />
+        <input class="input-dark" id="editProdDesc" placeholder="Descrição" />
+        <input class="input-dark" id="editProdPrice" type="number" step="0.01" placeholder="Valor" />
+        <input class="input-dark" id="editProdImg" placeholder="URL da foto" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-danger" onclick="deleteProductFromModal()">Excluir</button>
+        <button class="btn-ghost" onclick="closeModal('editProdModal')">Cancelar</button>
+        <button class="btn-add-pill" onclick="saveEditedProduct()">Salvar</button>
       </div>
     </div>
   </div>
 
   <script>
-    // DADOS DO CARDÁPIO
-    const CATEGORIES = ['Todos', 'Pizzas', 'Lanches', 'Porções', 'Cafés', 'Marmita', 'Impressão'];
-    const PRODUCTS = [
-      { id: 1, cat: 'Pizzas', name: 'Pizza Calabresa', desc: 'Calabresa fatiada, cebola e mussarela.', price: 35.00, icon: '🍕', extras: [{name:'Borda recheada', price:8}, {name:'Extra queijo', price:5}] },
-      { id: 2, cat: 'Pizzas', name: 'Pizza Portuguesa', desc: 'Presunto, ovo, cebola e mussarela.', price: 36.00, icon: '🍕', extras: [{name:'Borda recheada', price:8}, {name:'Azeitona extra', price:4}] },
-      { id: 3, cat: 'Pizzas', name: 'Pizza Quatro Queijos', desc: 'Mussarela, provolone, parmesão e catupiry.', price: 38.00, icon: '🧀', extras: [{name:'Borda recheada', price:8}] },
-      { id: 4, cat: 'Lanches', name: 'X-Burger Especial', desc: 'Hambúrguer artesanal, queijo e molho da casa.', price: 22.00, icon: '🍔', extras: [{name:'Bacon', price:4}, {name:'Ovo', price:3}, {name:'Hambúrguer extra', price:7}] },
-      { id: 5, cat: 'Porções', name: 'Batata Frita Grande', desc: 'Porção crocante com cheddar e bacon.', price: 25.00, icon: '🍟', extras: [{name:'Cheddar extra', price:5}] },
-      { id: 6, cat: 'Cafés', name: 'Café Expresso', desc: 'Café expresso encorpado.', price: 6.00, icon: '☕', extras: [{name:'Chantilly', price:3}, {name:'Dose Extra', price:4}, {name:'Leite Vegetal', price:3}] },
-      { id: 7, cat: 'Marmita', name: 'Marmita Executiva', desc: 'Arroz, feijão, farofa, salada e carne assada.', price: 24.00, icon: '🍱', extras: [{name:'Ovo frito', price:3}, {name:'Bife extra', price:8}] },
-      { id: 8, cat: 'Impressão', name: 'Xerox / Impressão P&B', desc: 'Folha A4 preto e branco (envie o arquivo no WhatsApp).', price: 0.50, icon: '📄', extras: [{name:'Frente e verso', price:0.50}] },
-      { id: 9, cat: 'Impressão', name: 'Xerox / Impressão Colorida', desc: 'Folha A4 colorida alta qualidade.', price: 1.50, icon: '🖨️', extras: [{name:'Papel fotográfico', price:3.50}] }
-    ];
+    const STORAGE_KEY = 'brasa_neon_app_v5';
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85';
 
-    // ESTADO
-    let activeCat = 'Todos';
-    let cart = [];
-    let selectedProduct = null;
-    let modalQty = 1;
-    let orders = JSON.parse(localStorage.getItem('sf_orders') || '[]');
-    let selectedOrderId = orders[0]?.id || null;
-    let lastOrder = null;
+    const defaultState = {
+      config: {
+        storeName: 'Brasa Neon',
+        storeLogo: '',
+        accent: '#ff5a14',
+        bg: '#050505',
+        admPass: '1234',
+        superPass: '60557720354',
+        admUser: 'admin',
+        tableCount: 10,
+        tablePrefix: 'Mesa',
+        printer: {
+          ip: '10.0.0.2',
+          gateway: '10.0.0.1',
+          port: 9100,
+          dhcp: 'Enable',
+          autoPrint: true,
+          bridgeUrl: 'http://127.0.0.1:9101/print'
+        }
+      },
+      products: [
+        {
+          id: 'p1',
+          name: 'Chama Dupla',
+          category: 'Burgers',
+          desc: 'Dois blends artesanais na brasa, duplo cheddar cremoso e molho especial',
+          price: 44.90,
+          featured: true,
+          img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'p2',
+          name: 'Smash Neon',
+          category: 'Burgers',
+          desc: 'Pão brioche selado, blend 180g, cheddar derretido e picles artesanal',
+          price: 32.90,
+          featured: false,
+          img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'p3',
+          name: 'Batata Crocante',
+          category: 'Porções',
+          desc: 'Batata frita sequinha com cheddar cremoso e bacon crocante',
+          price: 24.90,
+          featured: false,
+          img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'p4',
+          name: 'Hot Dog na Brasa',
+          category: 'Hot dogs',
+          desc: 'Salsicha defumada na brasa, molho da casa e batata palha fina',
+          price: 18.90,
+          featured: false,
+          img: 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'p5',
+          name: 'Milk-shake Especial',
+          category: 'Bebidas',
+          desc: 'Chocolate belga cremoso com calda quente de caramelo salgado',
+          price: 19.90,
+          featured: false,
+          img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=85'
+        },
+        {
+          id: 'p6',
+          name: 'Refrigerante Gelado',
+          category: 'Bebidas',
+          desc: 'Lata 350ml servida trincando com gelo e limão',
+          price: 7.50,
+          featured: false,
+          img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=85'
+        }
+      ],
+      cart: [],
+      orders: [
+        {
+          id: '#101',
+          mode: 'QR Code',
+          mesa: 'Mesa 02',
+          client: 'Carlos Silva',
+          phone: '(98) 99111-2233',
+          address: 'Salão Principal',
+          payment: 'PIX',
+          change: '',
+          items: '2x Smash Neon',
+          total: 65.80,
+          status: 'Cozinha',
+          time: '23:10'
+        }
+      ]
+    };
 
-    // LER MESA DA URL (?mesa=2)
-    const params = new URLSearchParams(window.location.search);
-    const mesaParam = params.get('mesa');
-    if (mesaParam) {
-      const mesaLabel = `Mesa ${mesaParam}`;
-      document.getElementById('mesa-badge').textContent = `🪑 ${mesaLabel} • Pedido vinculado à mesa`;
-      const sel = document.getElementById('order-type');
-      if (![...sel.options].some(o => o.value === mesaLabel)) {
-        const opt = document.createElement('option');
-        opt.value = mesaLabel; opt.textContent = `${mesaLabel} — Pedido para mesa`;
-        sel.prepend(opt);
+    let state = loadState();
+    let activeCategory = 'Todos';
+    let authTargetRole = 'adm';
+    let uploadedProductImage = '';
+    let admTapCount = 0;
+    let admTapTimer = null;
+    let admLongPressTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          config: {
+            ...defaultState.config,
+            ...(parsed.config || {}),
+            printer: {
+              ...defaultState.config.printer,
+              ...((parsed.config && parsed.config.printer) || {})
+            }
+          },
+          products: Array.isArray(parsed.products) ? parsed.products : defaultState.products,
+          cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+          orders: Array.isArray(parsed.orders) ? parsed.orders : defaultState.orders
+        };
+      } catch {
+        return structuredClone(defaultState);
       }
-      sel.value = mesaLabel;
     }
 
-    // CARREGAR NÚMERO WHATSAPP
-    const savedWa = localStorage.getItem('sf_wa');
-    if (savedWa) document.getElementById('wa-number').value = savedWa;
-    function saveWaNumber() {
-      localStorage.setItem('sf_wa', document.getElementById('wa-number').value.replace(/\D/g, ''));
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function fmt(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
-    function toggleDark() { document.body.classList.toggle('dark'); }
+    function showToast(msg) {
+      const el = document.getElementById('toastBox');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
 
-    function showView(name) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + name).classList.add('active');
-      document.querySelectorAll('.header-actions .btn-icon').forEach(b => b.classList.remove('active'));
-      if (name === 'menu') document.getElementById('nav-menu').classList.add('active');
-      if (name === 'print') {
-        document.getElementById('nav-print').classList.add('active');
-        renderPrintTab();
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function safeImg(url) {
+      return url && url.trim() ? url.trim() : FALLBACK_IMG;
+    }
+
+    function getTablesList() {
+      const count = Math.max(1, Math.min(200, Number(state.config.tableCount) || 10));
+      const prefix = (state.config.tablePrefix || 'Mesa').trim();
+      const list = [];
+      for (let i = 1; i <= count; i++) {
+        list.push(`${prefix} ${String(i).padStart(2, '0')}`);
       }
-      if (name === 'cart') renderCart();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      list.push('Balcão', 'Delivery');
+      return list;
     }
 
-    // CATEGORIAS & PRODUTOS
-    function renderCategories() {
-      const el = document.getElementById('categories');
-      el.innerHTML = CATEGORIES.map(c =>
-        `<button class="cat-pill ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
-      ).join('');
-    }
-    function setCat(c) { activeCat = c; renderCategories(); renderProducts(); }
-
-    function renderProducts() {
-      const q = document.getElementById('search-input').value.toLowerCase().trim();
-      const container = document.getElementById('products-container');
-      const filtered = PRODUCTS.filter(p =>
-        (activeCat === 'Todos' || p.cat === activeCat) &&
-        (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
-      );
-
-      if (!filtered.length) {
-        container.innerHTML = `<p style="color:var(--muted); padding:20px 0;">Nenhum produto encontrado.</p>`;
-        return;
-      }
-
-      const groups = {};
-      filtered.forEach(p => {
-        if (!groups[p.cat]) groups[p.cat] = [];
-        groups[p.cat].push(p);
-      });
-
-      container.innerHTML = Object.entries(groups).map(([cat, items]) => `
-        <h2 class="section-title">${cat}</h2>
-        <div class="grid">
-          ${items.map(p => `
-            <div class="card" onclick="openModal(${p.id})">
-              <div class="card-img">${p.icon}</div>
-              <div class="card-body">
-                <div class="card-title">${p.name}</div>
-                <div class="card-desc">${p.desc}</div>
-                <div class="card-price">A partir de ${fmt(p.price)}</div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `).join('');
+    function populateTableSelects() {
+      const tables = getTablesList();
+      const optionsHtml = tables.map(t => `<option value="${t}">${t}</option>`).join('');
+      const qrMesa = document.getElementById('qrMesa');
+      const orderMesa = document.getElementById('orderMesa');
+      const prevQr = qrMesa.value;
+      const prevOrder = orderMesa.value;
+      qrMesa.innerHTML = optionsHtml;
+      orderMesa.innerHTML = optionsHtml;
+      if (tables.includes(prevQr)) qrMesa.value = prevQr;
+      if (tables.includes(prevOrder)) orderMesa.value = prevOrder;
+      document.getElementById('qrTablesCountLabel').textContent = String(state.config.tableCount);
+      document.getElementById('superTableCount').value = String(state.config.tableCount);
+      document.getElementById('superTablePrefix').value = state.config.tablePrefix;
     }
 
-    // MODAL
-    function openModal(id) {
-      selectedProduct = PRODUCTS.find(p => p.id === id);
-      modalQty = 1;
-      document.getElementById('modal-icon').textContent = selectedProduct.icon;
-      document.getElementById('modal-title').textContent = selectedProduct.name;
-      document.getElementById('modal-desc').textContent = selectedProduct.desc;
-      document.getElementById('modal-qty').textContent = modalQty;
+    function applyConfig() {
+      document.documentElement.style.setProperty('--accent', state.config.accent);
+      document.documentElement.style.setProperty('--bg', state.config.bg);
+      document.getElementById('headerStoreName').textContent = state.config.storeName;
+      document.getElementById('colorAccent').value = state.config.accent;
+      document.getElementById('colorBg').value = state.config.bg;
+      document.getElementById('storeNameInput').value = state.config.storeName;
+      document.getElementById('storeLogoUrl').value = state.config.storeLogo.startsWith('data:') ? '' : state.config.storeLogo;
+      document.getElementById('admUserInput').value = state.config.admUser;
 
-      const extrasEl = document.getElementById('modal-extras');
-      if (selectedProduct.extras.length) {
-        extrasEl.innerHTML = `<h4 style="margin-bottom:8px;">Extras opcionais</h4>` +
-          selectedProduct.extras.map((ex, i) => `
-            <label class="radio-card">
-              <input type="checkbox" class="extra-check" data-index="${i}" onchange="updateModalTotal()" />
-              <span style="flex:1;">${ex.name}</span>
-              <strong>+ ${fmt(ex.price)}</strong>
-            </label>
-          `).join('');
-      } else {
-        extrasEl.innerHTML = '';
-      }
-      updateModalTotal();
-      document.getElementById('product-modal').classList.add('open');
+      const logoEl = document.getElementById('headerLogo');
+      logoEl.innerHTML = state.config.storeLogo
+        ? `<img src="${state.config.storeLogo}" alt="Logo" />`
+        : '🔥';
+
+      // Carrega campos da impressora no ADM
+      const p = state.config.printer || defaultState.config.printer;
+      document.getElementById('printerIp').value = p.ip || '10.0.0.2';
+      document.getElementById('printerGateway').value = p.gateway || '10.0.0.1';
+      document.getElementById('printerPort').value = p.port || 9100;
+      document.getElementById('printerDhcp').value = p.dhcp || 'Enable';
+      document.getElementById('printerAutoPrint').value = String(p.autoPrint !== false);
+      document.getElementById('printerBridgeUrl').value = p.bridgeUrl || '';
+      document.getElementById('printerStatusBadge').textContent = p.autoPrint
+        ? `IP ${p.ip}:${p.port} • Auto-Print Ativo`
+        : `IP ${p.ip}:${p.port} • Manual`;
+
+      populateTableSelects();
     }
 
-    function closeModal() { document.getElementById('product-modal').classList.remove('open'); }
-    function changeModalQty(d) { modalQty = Math.max(1, modalQty + d); document.getElementById('modal-qty').textContent = modalQty; updateModalTotal(); }
+    function savePrinterConfig() {
+      const ip = document.getElementById('printerIp').value.trim() || '10.0.0.2';
+      const gateway = document.getElementById('printerGateway').value.trim() || '10.0.0.1';
+      const port = parseInt(document.getElementById('printerPort').value, 10) || 9100;
+      const dhcp = document.getElementById('printerDhcp').value;
+      const autoPrint = document.getElementById('printerAutoPrint').value === 'true';
+      const bridgeUrl = document.getElementById('printerBridgeUrl').value.trim();
 
-    function getSelectedExtras() {
-      const checks = [...document.querySelectorAll('.extra-check:checked')];
-      return checks.map(c => selectedProduct.extras[Number(c.dataset.index)]);
+      state.config.printer = { ip, gateway, port, dhcp, autoPrint, bridgeUrl };
+      saveState();
+      applyConfig();
+      showToast(`Impressora salva: ${ip}:${port} (DHCP: ${dhcp})`);
     }
 
-    function updateModalTotal() {
-      const extrasTotal = getSelectedExtras().reduce((s, e) => s + e.price, 0);
-      const total = (selectedProduct.price + extrasTotal) * modalQty;
-      document.getElementById('modal-add-btn').textContent = `Adicionar ${fmt(total)}`;
-    }
-
-    function addModalToCart() {
-      const extras = getSelectedExtras();
-      const extrasTotal = extras.reduce((s, e) => s + e.price, 0);
-      cart.push({
-        uid: Date.now() + Math.random(),
-        name: selectedProduct.name,
-        extras: extras.map(e => e.name),
-        unitPrice: selectedProduct.price + extrasTotal,
-        qty: modalQty
-      });
-      updateCartBadge();
-      closeModal();
-    }
-
-    function updateCartBadge() {
-      document.getElementById('cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
-    }
-
-    // CARRINHO
-    function renderCart() {
-      const list = document.getElementById('cart-items-list');
-      const sum = document.getElementById('cart-summary');
-      if (!cart.length) {
-        list.innerHTML = `<p style="color:var(--muted);">Seu carrinho está vazio.</p>`;
-        sum.innerHTML = `<div class="summary-total"><span>Total</span><span>R$ 0,00</span></div>`;
-        return;
-      }
-      list.innerHTML = cart.map((item, idx) => `
-        <div class="cart-item">
-          <div>
-            <strong>${item.name}</strong>
-            ${item.extras.length ? `<div style="font-size:0.82rem; color:var(--muted);">+ ${item.extras.join(', ')}</div>` : ''}
-            <div style="color:var(--primary); font-weight:700;">${fmt(item.unitPrice * item.qty)}</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <div class="qty-box">
-              <button onclick="changeCartQty(${idx}, -1)">-</button>
-              <span>${item.qty}</span>
-              <button onclick="changeCartQty(${idx}, 1)">+</button>
-            </div>
-            <button class="btn-danger" onclick="removeCartItem(${idx})">🗑️</button>
-          </div>
-        </div>
-      `).join('');
-
-      const total = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
-      sum.innerHTML = cart.map(i => `<div class="summary-row"><span>${i.qty}x ${i.name}</span><span>${fmt(i.unitPrice * i.qty)}</span></div>`).join('') +
-        `<div class="summary-total"><span>Total</span><span>${fmt(total)}</span></div>`;
-    }
-
-    function changeCartQty(idx, d) {
-      cart[idx].qty += d;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      updateCartBadge(); renderCart();
-    }
-    function removeCartItem(idx) { cart.splice(idx, 1); updateCartBadge(); renderCart(); }
-
-    // CHECKOUT
-    function goToCheckout() {
-      if (!cart.length) return alert('Adicione pelo menos um item ao carrinho.');
-      const total = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
-      document.getElementById('checkout-summary').innerHTML =
-        cart.map(i => `<div class="summary-row"><span>${i.qty}x ${i.name}</span><span>${fmt(i.unitPrice * i.qty)}</span></div>`).join('') +
-        `<div class="summary-total"><span>Total</span><span>${fmt(total)}</span></div>`;
-      document.getElementById('btn-confirm').textContent = `Confirmar Pedido - ${fmt(total)}`;
-      showView('checkout');
-    }
-
-    function toggleChange() {
-      const pay = document.querySelector('input[name="payment"]:checked').value;
-      document.getElementById('change-field').style.display = pay === 'Dinheiro' ? 'block' : 'none';
-    }
-
-    function formatOrderText(order) {
-      const lines = [
-        `PEDIDO #${order.number}`,
+    function buildThermalText(order) {
+      const p = state.config.printer || defaultState.config.printer;
+      return [
         `==============================`,
-        `Data: ${order.date}`,
-        `Tipo: ${order.type}`,
-        `Cliente: ${order.customer}`,
-        order.phone ? `Telefone: ${order.phone}` : null,
+        `  ${(state.config.storeName || 'BRASA NEON').toUpperCase()}`,
+        `==============================`,
+        `Pedido: ${order.id}   Hora: ${order.time}`,
+        `Modo: ${order.mode} | ${order.mesa}`,
+        `Cliente: ${order.client}`,
+        `Tel: ${order.phone}`,
+        `Local: ${order.address}`,
         `------------------------------`,
-        ...order.items.map(i => {
-          const ex = i.extras.length ? ` (+ ${i.extras.join(', ')})` : '';
-          return `${i.qty}x ${i.name}${ex} - ${fmt(i.unitPrice * i.qty)}`;
-        }),
+        `ITENS:`,
+        `${order.items}`,
         `------------------------------`,
-        `TOTAL: ${fmt(order.total)}`,
-        `Pagamento: ${order.payment}`,
-        order.change ? `Troco para: R$ ${order.change}` : null,
-        order.obs ? `Obs: ${order.obs}` : null,
-        `==============================`
-      ].filter(Boolean);
-      return lines.join('\n');
+        `Pagamento: ${order.payment}${order.change ? ` (Troco p/ ${order.change})` : ''}`,
+        `TOTAL: ${formatBRL(order.total)}`,
+        `------------------------------`,
+        `IP: ${p.ip}:${p.port} | DHCP: ${p.dhcp}`,
+        `\n\n\n`
+      ].join('\n');
     }
 
-    function confirmOrder() {
-      const name = document.getElementById('cust-name').value.trim();
-      if (!name) return alert('Digite seu nome para confirmar o pedido.');
+    async function printOrderAutomatically(order, force = false) {
+      const p = state.config.printer || defaultState.config.printer;
+      if (!force && !p.autoPrint) return;
 
-      const payment = document.querySelector('input[name="payment"]:checked').value;
-      const total = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
-      const nextNum = orders.length ? orders[0].number + 1 : 154;
+      const receiptText = buildThermalText(order);
 
-      const order = {
-        id: Date.now(),
-        number: nextNum,
-        date: new Date().toLocaleString('pt-BR'),
-        customer: name,
-        phone: document.getElementById('cust-phone').value.trim(),
-        type: document.getElementById('order-type').value,
+      // 1) Tenta enviar silenciosamente via Bridge HTTP local para o IP:9100 (sem janela)
+      if (p.bridgeUrl) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 2200);
+          const resp = await fetch(p.bridgeUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ip: p.ip,
+              gateway: p.gateway,
+              port: Number(p.port),
+              dhcp: p.dhcp,
+              text: receiptText,
+              order
+            }),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (resp.ok) {
+            showToast(`🖨️ Pedido ${order.id} impresso em ${p.ip}:${p.port}!`);
+            return;
+          }
+        } catch {
+          // Segue para fallback local silencioso/térmico
+        }
+      }
+
+      // 2) Fallback: monta o cupom térmico 80mm e aciona impressão
+      const area = document.getElementById('thermalPrintArea');
+      area.innerHTML = `<pre style="white-space:pre-wrap; margin:0;">${receiptText}</pre>`;
+      showToast(`🖨️ Preparado p/ ${p.ip}:${p.port} (use o Bridge p/ silenciar popup)`);
+      window.print();
+    }
+
+    function testPrintOrder() {
+      const fakeOrder = {
+        id: '#TESTE',
+        mode: 'QR Code',
+        mesa: 'Mesa 01',
+        client: 'Teste de Rede',
+        phone: '-',
+        address: `Gateway ${state.config.printer.gateway}`,
+        payment: 'PIX',
+        change: '',
+        items: '1x Chama Dupla\n1x Batata Crocante',
+        total: 69.80,
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      };
+      printOrderAutomatically(fakeOrder, true);
+    }
+
+    function changeAdmPasswordInside() {
+      const cur = document.getElementById('admCurrentPassInput').value.trim();
+      const nw = document.getElementById('admNewPassInput').value.trim();
+      const cf = document.getElementById('admConfirmPassInput').value.trim();
+
+      if (cur !== state.config.admPass) {
+        return showToast('❌ Senha atual incorreta!');
+      }
+      if (!nw || nw.length < 4) {
+        return showToast('A nova senha deve ter pelo menos 4 caracteres.');
+      }
+      if (nw !== cf) {
+        return showToast('❌ A confirmação da senha não confere.');
+      }
+
+      state.config.admPass = nw;
+      saveState();
+      document.getElementById('admCurrentPassInput').value = '';
+      document.getElementById('admNewPassInput').value = '';
+      document.getElementById('admConfirmPassInput').value = '';
+      showToast('✅ Senha do ADM alterada com sucesso!');
+    }
+
+    function saveTableConfig() {
+      const count = Math.max(1, Math.min(200, parseInt(document.getElementById('superTableCount').value, 10) || 10));
+      const prefix = document.getElementById('superTablePrefix').value.trim() || 'Mesa';
+      state.config.tableCount = count;
+      state.config.tablePrefix = prefix;
+      saveState();
+      populateTableSelects();
+      updateQrPreview();
+      showToast(`Quantidade de mesas atualizada para ${count}!`);
+    }
+
+    function renderCategories() {
+      const cats = ['Todos', 'Porções', 'Burgers', 'Hot dogs', 'Bebidas'];
+      const icons = { 'Todos': '🔥', 'Porções': '🍲', 'Burgers': '🍔', 'Hot dogs': '🌭', 'Bebidas': '🥤' };
+      document.getElementById('categoryPills').innerHTML = cats.map(cat => `
+        <button class="pill ${activeCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">
+          ${icons[cat]} ${cat}
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderHomeProducts();
+    }
+
+    function focusSearch() {
+      goHome();
+      const input = document.getElementById('homeSearchInput');
+      input.focus();
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function clearHomeSearch() {
+      document.getElementById('homeSearchInput').value = '';
+      renderHomeProducts();
+    }
+
+    function checkAdminSearchCommand(value) {
+      const normalized = value.trim().toUpperCase().replace(/\s+/g, ' ');
+      if (normalized === 'SUPER ADM') {
+        clearHomeSearch();
+        openAuthModal('super');
+        return true;
+      }
+      if (normalized === 'ADM') {
+        clearHomeSearch();
+        openAuthModal('adm');
+        return true;
+      }
+      return false;
+    }
+
+    function handleHomeSearchInput(value) {
+      if (checkAdminSearchCommand(value)) return;
+      renderHomeProducts();
+    }
+
+    function handleHomeSearchKey(e) {
+      if (e.key === 'Enter') {
+        checkAdminSearchCommand(e.target.value);
+      }
+    }
+
+    function renderHomeProducts() {
+      const q = (document.getElementById('homeSearchInput').value || '').trim().toLowerCase();
+      const featured = state.products.find(p => p.featured) || state.products[0];
+      const featEl = document.getElementById('featuredCard');
+
+      if (featured && !q && activeCategory === 'Todos') {
+        featEl.classList.remove('hidden');
+        featEl.innerHTML = `
+          <div class="featured-img-wrap">
+            <img src="${safeImg(featured.img)}" alt="${featured.name}" onerror="this.src='${FALLBACK_IMG}'" />
+          </div>
+          <div>
+            <div class="tag-gold">⭐ MAIS PEDIDO</div>
+            <div class="featured-title">${featured.name}</div>
+            <p class="desc">${featured.desc}</p>
+            <div class="featured-bottom">
+              <span class="price">${formatBRL(featured.price)}</span>
+              <button class="btn-add-pill" onclick="addToCart('${featured.id}')">Adicionar</button>
+            </div>
+          </div>
+        `;
+      } else {
+        featEl.classList.add('hidden');
+      }
+
+      const list = state.products.filter(p => {
+        const matchCat = activeCategory === 'Todos' || p.category === activeCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('homeProductsGrid').innerHTML = list.map(p => `
+        <article class="card">
+          <div class="card-img-wrap">
+            <span class="card-cat-badge">${p.category}</span>
+            <img src="${safeImg(p.img)}" alt="${p.name}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
+          </div>
+          <h3>${p.name}</h3>
+          <p class="desc">${p.desc}</p>
+          <div class="card-footer">
+            <span class="price">${formatBRL(p.price)}</span>
+            <button class="btn-plus" onclick="addToCart('${p.id}')">+</button>
+          </div>
+        </article>
+      `).join('') || '<p class="desc">Nenhum produto encontrado.</p>';
+    }
+
+    function addToCart(id) {
+      const prod = state.products.find(p => p.id === id);
+      if (!prod) return;
+      const existing = state.cart.find(i => i.id === id);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      saveState();
+      renderCartBar();
+      showToast(`+1 ${prod.name} no carrinho`);
+    }
+
+    function renderCartBar() {
+      const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      document.getElementById('cartBarText').textContent = `Ver carrinho: ${formatBRL(total)}`;
+    }
+
+    function toggleAddressField() {
+      const mode = document.getElementById('orderMode').value;
+      const addrInput = document.getElementById('clientAddress');
+      if (mode === 'Delivery') {
+        document.getElementById('orderMesa').value = 'Delivery';
+        addrInput.placeholder = 'Endereço completo de entrega (obrigatório)';
+      } else {
+        addrInput.placeholder = 'Observação da mesa (opcional)';
+      }
+    }
+
+    function openCartModal() {
+      const box = document.getElementById('cartItemsList');
+      box.innerHTML = state.cart.length
+        ? state.cart.map((item, idx) => `
+            <div class="order-item" style="flex-direction:row; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>${item.qty}x ${item.name}</strong>
+                <div class="desc">${formatBRL(item.price * item.qty)}</div>
+              </div>
+              <button class="btn-ghost" onclick="removeCartItem(${idx})">Remover</button>
+            </div>
+          `).join('')
+        : '<p class="desc">Seu carrinho está vazio.</p>';
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode')) document.getElementById('orderMode').value = params.get('mode');
+      if (params.get('mesa')) document.getElementById('orderMesa').value = params.get('mesa');
+      toggleAddressField();
+      document.getElementById('cartModal').classList.add('open');
+    }
+
+    function removeCartItem(idx) {
+      state.cart.splice(idx, 1);
+      saveState();
+      renderCartBar();
+      openCartModal();
+    }
+
+    function checkoutOrder() {
+      if (!state.cart.length) return showToast('Adicione itens ao carrinho.');
+      const mode = document.getElementById('orderMode').value;
+      const mesa = document.getElementById('orderMesa').value;
+      const client = document.getElementById('clientName').value.trim() || 'Cliente';
+      const phone = document.getElementById('clientPhone').value.trim() || 'Não informado';
+      const address = document.getElementById('clientAddress').value.trim() || (mode === 'Delivery' ? 'Não informado' : mesa);
+      const payment = document.getElementById('paymentMethod').value;
+      const change = document.getElementById('paymentChange').value.trim();
+      const total = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const items = state.cart.map(i => `${i.qty}x ${i.name}`).join(', ');
+
+      const newOrder = {
+        id: '#' + Math.floor(100 + Math.random() * 900),
+        mode,
+        mesa,
+        client,
+        phone,
+        address,
         payment,
-        change: payment === 'Dinheiro' ? document.getElementById('cust-change').value.trim() : '',
-        obs: document.getElementById('cust-obs').value.trim(),
-        items: JSON.parse(JSON.stringify(cart)),
-        total
+        change,
+        items,
+        total,
+        status: 'Cozinha',
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
       };
 
-      orders.unshift(order);
-      localStorage.setItem('sf_orders', JSON.stringify(orders));
-      lastOrder = order;
-      selectedOrderId = order.id;
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      saveState();
+      renderCartBar();
+      closeModal('cartModal');
+      renderOrdersLists();
+      showToast(`Pedido ${newOrder.id} enviado!`);
 
-      cart = [];
-      updateCartBadge();
-      document.getElementById('success-title').textContent = `Pedido #${order.number}`;
-      showView('success');
+      // Aciona impressão automática conforme config do ADM
+      printOrderAutomatically(newOrder, false);
     }
 
-    function openWhatsApp(order) {
-      const num = document.getElementById('wa-number').value.replace(/\D/g, '');
-      const text = encodeURIComponent(formatOrderText(order));
-      window.open(`https://wa.me/${num}?text=${text}`, '_blank');
+    function buildQrLinkForTable(mesa, mode = 'QR Code') {
+      const customBase = document.getElementById('qrCustomUrl').value.trim();
+      const base = customBase || window.location.href.split('?')[0];
+      const sep = base.includes('?') ? '&' : '?';
+      return `${base}${sep}mode=${encodeURIComponent(mode)}&mesa=${encodeURIComponent(mesa)}`;
     }
 
-    function sendCurrentOrderToWhatsApp() {
-      if (lastOrder) openWhatsApp(lastOrder);
+    function qrImgUrl(link, size = 220) {
+      return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(link)}`;
     }
 
-    // ABA IMPRESSÃO
-    function renderPrintTab() {
-      const hist = document.getElementById('orders-history');
-      if (!orders.length) {
-        hist.innerHTML = `<p style="color:var(--muted);">Nenhum pedido registrado ainda.</p>`;
-        document.getElementById('print-area').textContent = 'Nenhum pedido selecionado.';
-        return;
-      }
-      hist.innerHTML = orders.map(o => `
-        <div class="order-card" style="${o.id === selectedOrderId ? 'border-color:var(--primary);' : ''}">
-          <div>
-            <strong>Pedido #${o.number} • ${o.type}</strong>
-            <div style="font-size:0.85rem; color:var(--muted);">${o.customer} — ${o.date}</div>
-            <div style="color:var(--primary); font-weight:700;">${fmt(o.total)}</div>
+    function updateQrPreview() {
+      const mode = document.getElementById('qrMode').value;
+      const mesa = document.getElementById('qrMesa').value || 'Mesa 01';
+      const link = buildQrLinkForTable(mesa, mode);
+      document.getElementById('qrLabel').textContent = `${mode} — ${mesa}`;
+      document.getElementById('qrLinkText').textContent = link;
+      document.getElementById('qrImage').src = qrImgUrl(link, 220);
+
+      const count = Math.max(1, Math.min(200, Number(state.config.tableCount) || 10));
+      const prefix = (state.config.tablePrefix || 'Mesa').trim();
+      const cards = [];
+      for (let i = 1; i <= count; i++) {
+        const label = `${prefix} ${String(i).padStart(2, '0')}`;
+        const url = buildQrLinkForTable(label, 'QR Code');
+        cards.push(`
+          <div class="qr-mini-card">
+            <img src="${qrImgUrl(url, 150)}" alt="${label}" />
+            <strong>${label}</strong>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-icon" onclick="selectOrder(${o.id})">Ver Cupom</button>
-            <button class="btn-icon" style="background:var(--green); color:#fff; border-color:var(--green);" onclick="openWhatsAppById(${o.id})">WhatsApp</button>
+        `);
+      }
+      document.getElementById('qrBatchGrid').innerHTML = cards.join('');
+    }
+
+    function printAllQrPdf() {
+      const count = Math.max(1, Math.min(200, Number(state.config.tableCount) || 10));
+      const prefix = (state.config.tablePrefix || 'Mesa').trim();
+      const storeName = state.config.storeName || 'Brasa Neon';
+      const items = [];
+      for (let i = 1; i <= count; i++) {
+        const label = `${prefix} ${String(i).padStart(2, '0')}`;
+        const url = buildQrLinkForTable(label, 'QR Code');
+        items.push(`
+          <div class="qr-card">
+            <div class="store">${storeName}</div>
+            <img src="${qrImgUrl(url, 220)}" alt="${label}" />
+            <div class="table">${label}</div>
+            <div class="hint">Escaneie para pedir</div>
+          </div>
+        `);
+      }
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        return showToast('Permita pop-ups para gerar o PDF.');
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8" />
+          <title>QR Codes — ${storeName}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 18px; color: #111; }
+            h1 { font-size: 20px; margin-bottom: 14px; }
+            .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+            .qr-card { border: 1.5px solid #222; border-radius: 12px; padding: 12px; text-align: center; break-inside: avoid; }
+            .store { font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
+            .qr-card img { width: 165px; height: 165px; }
+            .table { font-size: 18px; font-weight: 800; margin-top: 6px; }
+            .hint { font-size: 11px; color: #555; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="no-print" style="margin-bottom:12px;">
+            <button onclick="window.print()" style="padding:10px 16px; font-weight:700; cursor:pointer;">Salvar como PDF / Imprimir</button>
+          </div>
+          <h1>QR Codes das Mesas — ${storeName} (${count} mesas)</h1>
+          <div class="grid">${items.join('')}</div>
+        </body>
+        </html>
+      `);
+      win.document.close();
+      win.focus();
+    }
+
+    function copyQrLink() {
+      const mode = document.getElementById('qrMode').value;
+      const mesa = document.getElementById('qrMesa').value || 'Mesa 01';
+      const link = buildQrLinkForTable(mesa, mode);
+      navigator.clipboard?.writeText(link);
+      showToast('Link do QR Code copiado!');
+    }
+
+    function applyQrToCurrentSession() {
+      const mode = document.getElementById('qrMode').value;
+      const mesa = document.getElementById('qrMesa').value;
+      document.getElementById('orderMode').value = mode;
+      document.getElementById('orderMesa').value = mesa;
+      goHome();
+      openCartModal();
+    }
+
+    function goPedidosResumo() {
+      goAdm();
+      switchAdmTab('painel');
+    }
+
+    function openAuthModal(role) {
+      authTargetRole = role;
+      document.getElementById('authTitle').textContent = role === 'super' ? 'Login SUPER ADM' : 'Login ADM';
+      document.getElementById('authSubtitle').textContent = role === 'super'
+        ? 'Digite a senha do SUPER ADM para entrar.'
+        : 'Digite a senha do ADM para entrar.';
+      document.getElementById('authPasswordInput').value = '';
+      document.getElementById('authModal').classList.add('open');
+      setTimeout(() => document.getElementById('authPasswordInput').focus(), 50);
+    }
+
+    function confirmAuth() {
+      const pass = document.getElementById('authPasswordInput').value.trim();
+      if (authTargetRole === 'super') {
+        if (pass === state.config.superPass) {
+          closeModal('authModal');
+          goSuperAdm();
+        } else {
+          showToast('Senha de SUPER ADM incorreta.');
+        }
+      } else {
+        if (pass === state.config.admPass) {
+          closeModal('authModal');
+          goAdm();
+        } else {
+          showToast('Senha de ADM incorreta.');
+        }
+      }
+    }
+
+    function hideAllScreens() {
+      ['screenHome', 'screenQrCode', 'screenAdm', 'screenSuperAdm'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    function goHome() {
+      hideAllScreens();
+      document.getElementById('screenHome').classList.remove('hidden');
+      document.getElementById('headerAdmBadge').classList.add('hidden');
+      document.getElementById('headerSuperBadge').classList.add('hidden');
+      document.getElementById('btnBackHome').classList.add('hidden');
+      renderHomeProducts();
+    }
+
+    function goQrCode() {
+      hideAllScreens();
+      document.getElementById('screenQrCode').classList.remove('hidden');
+      document.getElementById('btnBackHome').classList.remove('hidden');
+      updateQrPreview();
+    }
+
+    function goAdm() {
+      hideAllScreens();
+      document.getElementById('screenAdm').classList.remove('hidden');
+      document.getElementById('headerAdmBadge').classList.remove('hidden');
+      document.getElementById('headerSuperBadge').classList.add('hidden');
+      document.getElementById('btnBackHome').classList.remove('hidden');
+      applyConfig();
+      renderAdmProducts();
+      renderOrdersLists();
+    }
+
+    function goSuperAdm() {
+      hideAllScreens();
+      document.getElementById('screenSuperAdm').classList.remove('hidden');
+      document.getElementById('headerAdmBadge').classList.add('hidden');
+      document.getElementById('headerSuperBadge').classList.remove('hidden');
+      document.getElementById('btnBackHome').classList.remove('hidden');
+    }
+
+    const admBadge = document.getElementById('headerAdmBadge');
+    admBadge.addEventListener('click', () => {
+      admTapCount += 1;
+      clearTimeout(admTapTimer);
+      admTapTimer = setTimeout(() => { admTapCount = 0; }, 700);
+      if (admTapCount >= 3) {
+        admTapCount = 0;
+        openAuthModal('super');
+      }
+    });
+    admBadge.addEventListener('pointerdown', () => {
+      admLongPressTimer = setTimeout(() => openAuthModal('super'), 1400);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
+      admBadge.addEventListener(ev, () => clearTimeout(admLongPressTimer));
+    });
+
+    function switchAdmTab(tab) {
+      document.querySelectorAll('[data-adm-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.admTab === tab);
+      });
+      const map = {
+        produtos: 'admTabProdutos',
+        impressora: 'admTabImpressora',
+        senha: 'admTabSenha',
+        entregador: 'admTabEntregador',
+        cozinha: 'admTabCozinha',
+        painel: 'admTabPainel'
+      };
+      Object.values(map).forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(map[tab]).classList.remove('hidden');
+      renderOrdersLists();
+    }
+
+    function handleProdImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedProductImage = reader.result;
+        document.getElementById('prodImageStatus').textContent = `Imagem carregada: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProductFromForm() {
+      const name = document.getElementById('prodName').value.trim();
+      const desc = document.getElementById('prodDesc').value.trim() || 'Item especial da casa';
+      const price = parseFloat(document.getElementById('prodPrice').value);
+      const category = document.getElementById('prodCategory').value;
+      const urlInput = document.getElementById('prodImageUrl').value.trim();
+      if (!name || Number.isNaN(price)) return showToast('Informe nome e valor do produto.');
+
+      state.products.push({
+        id: 'p_' + Date.now(),
+        name,
+        desc,
+        price,
+        category,
+        featured: false,
+        img: uploadedProductImage || urlInput || FALLBACK_IMG
+      });
+
+      uploadedProductImage = '';
+      document.getElementById('prodName').value = '';
+      document.getElementById('prodDesc').value = '';
+      document.getElementById('prodPrice').value = '';
+      document.getElementById('prodImageUrl').value = '';
+      document.getElementById('prodImageFile').value = '';
+      document.getElementById('prodImageStatus').textContent = 'Nenhuma imagem selecionada.';
+
+      saveState();
+      renderAdmProducts();
+      renderHomeProducts();
+      showToast('Produto adicionado com sucesso!');
+    }
+
+    function renderAdmProducts() {
+      document.getElementById('admProductsGrid').innerHTML = state.products.map(p => `
+        <article class="card">
+          <div class="card-img-wrap">
+            <span class="card-cat-badge">${p.category}</span>
+            <img src="${safeImg(p.img)}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" />
+          </div>
+          <h3>${p.name}</h3>
+          <p class="desc">${p.desc}</p>
+          <div class="card-footer">
+            <span class="price">${formatBRL(p.price)}</span>
+            <button class="btn-edit" onclick="openEditProduct('${p.id}')">EDITAR</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openEditProduct(id) {
+      const p = state.products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('editProdId').value = p.id;
+      document.getElementById('editProdName').value = p.name;
+      document.getElementById('editProdDesc').value = p.desc;
+      document.getElementById('editProdPrice').value = p.price;
+      document.getElementById('editProdImg').value = p.img || '';
+      document.getElementById('editProdModal').classList.add('open');
+    }
+
+    function saveEditedProduct() {
+      const id = document.getElementById('editProdId').value;
+      const p = state.products.find(item => item.id === id);
+      if (!p) return;
+      p.name = document.getElementById('editProdName').value.trim() || p.name;
+      p.desc = document.getElementById('editProdDesc').value.trim() || p.desc;
+      const val = parseFloat(document.getElementById('editProdPrice').value);
+      if (!Number.isNaN(val)) p.price = val;
+      const imgUrl = document.getElementById('editProdImg').value.trim();
+      if (imgUrl) p.img = imgUrl;
+      saveState();
+      closeModal('editProdModal');
+      renderAdmProducts();
+      renderHomeProducts();
+      showToast('Produto atualizado!');
+    }
+
+    function deleteProductFromModal() {
+      const id = document.getElementById('editProdId').value;
+      state.products = state.products.filter(item => item.id !== id);
+      saveState();
+      closeModal('editProdModal');
+      renderAdmProducts();
+      renderHomeProducts();
+      showToast('Produto removido.');
+    }
+
+    function renderOrdersLists() {
+      const renderCard = (o, nextStatus) => `
+        <div class="order-item">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong>${o.id} • ${o.mode || 'QR Code'} • ${o.mesa || '-'} (${o.time || ''})</strong>
+            <span class="price" style="font-size:1rem;">${formatBRL(o.total)}</span>
+          </div>
+          <div class="desc"><strong>Cliente:</strong> ${o.client} | <strong>Tel:</strong> ${o.phone || '-'}</div>
+          <div class="desc"><strong>Local:</strong> ${o.address || o.mesa} | <strong>Pgto:</strong> ${o.payment || '-'} ${o.change ? '(Troco p/ ' + o.change + ')' : ''}</div>
+          <div class="desc"><strong>Itens:</strong> ${o.items}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:8px; flex-wrap:wrap;">
+            <span class="desc">Status: <strong>${o.status}</strong></span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-ghost" onclick='printOrderAutomatically(${JSON.stringify(o)}, true)'>🖨️ Imprimir</button>
+              ${nextStatus ? `<button class="btn-edit" onclick="advanceOrder('${o.id}', '${nextStatus}')">Mover p/ ${nextStatus}</button>` : ''}
+            </div>
           </div>
         </div>
-      `).join('');
+      `;
 
-      const active = orders.find(o => o.id === selectedOrderId) || orders[0];
-      selectedOrderId = active.id;
-      document.getElementById('print-area').textContent = formatOrderText(active);
-    }
+      document.getElementById('listCozinha').innerHTML =
+        state.orders.filter(o => o.status === 'Cozinha').map(o => renderCard(o, 'Entregador')).join('') || '<p class="desc">Sem pedidos na cozinha.</p>';
 
-    function selectOrder(id) { selectedOrderId = id; renderPrintTab(); }
-    function openWhatsAppById(id) {
-      const o = orders.find(x => x.id === id);
-      if (o) openWhatsApp(o);
-    }
-    function sendSelectedToWhatsApp() {
-      const o = orders.find(x => x.id === selectedOrderId);
-      if (o) openWhatsApp(o);
-      else alert('Selecione um pedido primeiro.');
-    }
-    function copyReceipt() {
-      const txt = document.getElementById('print-area').textContent;
-      navigator.clipboard.writeText(txt).then(() => alert('Cupom copiado!'));
+      document.getElementById('listEntregador').innerHTML =
+        state.orders.filter(o => o.status === 'Entregador').map(o => renderCard(o, 'Entregue')).join('') || '<p class="desc">Sem pedidos para entrega.</p>';
+
+      document.getElementById('listPainel').innerHTML =
+        state.orders.map(o => renderCard(o, null)).join('') || '<p class="desc">Nenhum pedido registrado.</p>';
     }
 
-    // INIT
+    function advanceOrder(id, status) {
+      const o = state.orders.find(item => item.id === id);
+      if (!o) return;
+      o.status = status;
+      saveState();
+      renderOrdersLists();
+    }
+
+    function switchSuperTab(tab) {
+      document.querySelectorAll('[data-super-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.superTab === tab);
+      });
+      const map = {
+        qrcodes: 'superTabQrcodes',
+        loguins: 'superTabLoguins',
+        cores: 'superTabCores',
+        loja: 'superTabLoja',
+        loginAdm: 'superTabLoginAdm'
+      };
+      Object.values(map).forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(map[tab]).classList.remove('hidden');
+    }
+
+    function updatePasswords() {
+      const newAdm = document.getElementById('newAdmPass').value.trim();
+      const newSuper = document.getElementById('newSuperPass').value.trim();
+      if (newAdm) state.config.admPass = newAdm;
+      if (newSuper) state.config.superPass = newSuper;
+      saveState();
+      document.getElementById('newAdmPass').value = '';
+      document.getElementById('newSuperPass').value = '';
+      showToast('Senhas atualizadas com sucesso!');
+    }
+
+    function updateColors() {
+      state.config.accent = document.getElementById('colorAccent').value;
+      state.config.bg = document.getElementById('colorBg').value;
+      saveState();
+      applyConfig();
+      showToast('Cores aplicadas!');
+    }
+
+    function handleStoreLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.config.storeLogo = reader.result;
+        saveState();
+        applyConfig();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateStoreBranding() {
+      const name = document.getElementById('storeNameInput').value.trim();
+      const logoUrl = document.getElementById('storeLogoUrl').value.trim();
+      if (name) state.config.storeName = name;
+      if (logoUrl) state.config.storeLogo = logoUrl;
+      saveState();
+      applyConfig();
+      showToast('Nome e logo salvos!');
+    }
+
+    function saveAdmUser() {
+      const user = document.getElementById('admUserInput').value.trim();
+      if (user) {
+        state.config.admUser = user;
+        saveState();
+        showToast('Usuário ADM salvo!');
+      }
+    }
+
+    function enterAdmDirect() {
+      goAdm();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    applyConfig();
     renderCategories();
-    renderProducts();
+    renderHomeProducts();
+    renderCartBar();
+    updateQrPreview();
   </script>
 </body>
 </html>
